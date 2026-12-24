@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#a8142a">
-<title>Bank Dice Game</title>
+<title>Bank: Free Dice Game Score Keeper</title>
 <meta name="author" content="Astrobytes">
 <meta name="description" content="Roll real dice, build the pot and bank before the 7. Everyone plays from their own phone, with no app or account.">
+<link rel="canonical" href="https://astro-bytes.github.io/bank/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Bank", "url": "https://astro-bytes.github.io/bank/", "description": "Roll real dice, build the pot and bank before the 7. Everyone plays from their own phone, with no app or account.", "applicationCategory": "GameApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": "Astrobytes"}}</script>
+<meta property="og:url" content="https://astro-bytes.github.io/bank/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bank Dice Game">
 <meta property="og:title" content="Bank Dice Game">
@@ -40,7 +43,12 @@ button:disabled{background:var(--deep);color:var(--soft);cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .tapping button:focus-visible{outline:none}
 .gold{background:var(--gold)}
-.link{background:none;color:#fff;text-decoration:underline;min-height:44px;width:auto;font-weight:600}
+/* Extra choices are dark buttons. The ones that open a screen have a plus. */
+.link{background:var(--deep);color:#fff;min-height:48px;padding:0 16px;margin-top:8px;font-weight:700;display:flex;align-items:center;justify-content:center}
+#home .link,#openSetup{justify-content:space-between;text-align:left}
+#home .link::after,#openSetup::after{content:"+";font-size:24px;line-height:1;margin-left:10px}
+.goal .link,.team .link{background:none;width:auto;margin:0 auto;text-decoration:underline}
+.gold:disabled,.go:disabled,#main:disabled{background:none;box-shadow:inset 0 0 0 2px var(--deep)}
 .row{display:flex;gap:10px}
 .box{background:var(--deep);border-radius:20px;padding:16px;margin-top:16px}
 #bar,.bar{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;margin-bottom:4px}
@@ -90,8 +98,30 @@ button:disabled{background:var(--deep);color:var(--soft);cursor:default}
 .sure{width:auto;text-decoration:underline}
 .move{font-size:22px}
 .move:disabled{background:none;opacity:.3}
-.links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;margin-top:4px}
-.links .link{padding:0}
+.links{display:flex;gap:6px;margin-top:10px}
+.links .link{flex:1 1 auto;width:auto;margin:0;min-height:44px;padding:0 6px;font-size:15px;white-space:nowrap;border-radius:12px}
+#home .links{display:grid;gap:8px}
+#home .links .link{min-height:48px;padding:0 16px;font-size:17px;border-radius:14px}
+/* The game's own menu: a bar fixed to the bottom of the screen, with an icon for each button. */
+#table{padding-bottom:72px}
+#table .links{position:fixed;z-index:1;left:0;right:0;bottom:0;margin:0;gap:0;background:var(--deep);border-top:1px solid #ffffff33;padding:6px max(8px,calc(50vw - 222px)) calc(6px + env(safe-area-inset-bottom))}
+#table .links .link{background:none;flex:1 1 0;flex-direction:column;gap:3px;min-height:54px;padding:4px 2px;font-size:13px;font-weight:600;line-height:1.1;border-radius:10px}
+#table .links .link::before{content:"";width:24px;height:24px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+#edit{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%229%22 cy=%228%22 r=%223.5%22/%3E%3Cpath d=%22M2.5 20a6.5 6.5 0 0 1 13 0%22/%3E%3Cpath d=%22M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8%22/%3E%3C/svg%3E")}
+#openSheet{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%223%22 width=%2216%22 height=%2218%22 rx=%222.5%22/%3E%3Cpath d=%22M4 9h16M4 15h16M12 9v12%22/%3E%3C/svg%3E")}
+#openRules{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14%22/%3E%3C/svg%3E")}
+.openHelp{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.2 1-1.2 1.8M12 16.8v.1%22/%3E%3C/svg%3E")}
+main:has(#table:not([hidden]))~#err{bottom:84px}
+.about{border-radius:14px;background:var(--deep);margin-top:8px}
+.about summary{min-height:48px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-weight:700;cursor:pointer;list-style:none}
+.about summary::-webkit-details-marker{display:none}
+.about summary::after{content:"+";font-size:24px;line-height:1}
+.about[open] summary::after{content:"−"}
+.about div{padding:2px 16px 16px}
+.about h2{margin:14px 0 4px;color:var(--gold)}
+.about p{margin:0}
+.about ul{margin:0;padding-left:20px}
+.about li{margin-bottom:4px}
 @media(max-height:600px){.stats #pot{font-size:48px}#bank{min-height:54px}#pad button{min-height:42px}.p{min-height:44px;padding-block:2px}}
 #addForm{margin-top:12px}
 #addForm button{width:96px;flex:none}
@@ -144,6 +174,16 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
       <button style="margin-top:16px">Create game</button>
     </form>
     <div class="links"><button class="link openHelp">How to host and play</button><button id="openHistory" class="link" hidden>Past games</button></div>
+    <details class="about">
+      <summary>About Bank</summary>
+      <div>
+      <p>Bank is a free score keeper for the Bank dice game, for 2 to 30 players. You roll two real dice, and the app runs the pot and the scores.</p>
+      <h2>How it works</h2>
+      <ul><li>One person starts a game, and everyone else scans a QR code to join on their own phone. There's no app to install and no account.</li><li>The host enters each roll. Anyone can tap Bank to take the pot, from the third roll on.</li></ul>
+      <h2>Bank dice game rules</h2>
+      <ul><li>Rolls 1 to 3 are safe, and a 7 adds 70.</li><li>From roll 4, a 7 ends the round, and anyone who hasn't banked gets nothing.</li><li>From roll 4, doubles double the pot.</li><li>Play 10, 15 or 20 rounds. Most points wins.</li></ul>
+      </div>
+    </details>
     <footer>
       <a class="coffee" href="https://buymeacoffee.com/astrobytes" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v2.5M12.5 3v2.5"/></svg>Buy me a coffee</a>
       <p>Made by Astrobytes</p>
@@ -198,8 +238,8 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
     </form>
     <button id="done" class="gold" hidden>Done</button>
     <div class="links">
-      <button id="edit" class="link">Add or reorder players</button>
-      <button class="link openHelp">How to play</button>
+      <button id="edit" class="link">Players</button>
+      <button class="link openHelp">Help</button>
     </div>
     <p id="gameCode">Join code <b></b></p>
   </section>
@@ -210,7 +250,7 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
   <ol>
     <li>Type your name, pick the number of rounds and tap <b>Create game</b>.</li>
     <li>Show people the QR code, or share the joining steps below.</li>
-    <li>Tap <b>Add or reorder players</b> to add people without a phone and match the order to your seats.</li>
+    <li>Tap <b>Players</b> to add people without a phone and match the order to your seats.</li>
     <li>Tap <b>Start game</b>. Players take turns rolling two real dice.</li>
     <li>After each roll, ask if anyone wants to bank, then tap the next total once the dice land. From roll 4, use <b>Doubles</b> for any pair.</li>
     <li>Tap <b>Bank</b> next to anyone without a phone when they call it. If you enter a wrong number, tap <b>Undo</b>.</li>
