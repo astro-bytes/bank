@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#a8142a">
 <title>Bank Dice Game</title>
+<meta name="author" content="Astrobytes">
 <meta name="description" content="Roll real dice, build the pot and bank before the 7. Everyone plays from their own phone, with no app or account.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bank Dice Game">
@@ -104,6 +105,11 @@ button:disabled{background:var(--deep);color:var(--soft);cursor:default}
 #help ol,#help ul{margin:0 0 12px;padding-left:24px}
 #help li{margin-bottom:8px}
 #help h2{margin:18px 0 8px;color:var(--gold)}
+#home{flex:1;display:flex;flex-direction:column}
+footer{margin-top:auto;padding-top:20px;text-align:center;font-size:14px;color:var(--soft)}
+footer p{margin:0}
+footer nav{display:flex;justify-content:center;gap:24px}
+footer a{color:#fff;min-height:44px;display:flex;align-items:center}
 #err{position:fixed;left:16px;right:16px;bottom:16px;max-width:428px;margin:auto;background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;font-weight:700;box-shadow:0 4px 20px #0006}
 #offline{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--gold);color:var(--ink);font-weight:700;padding:8px 16px}
 #offline button{width:auto;min-height:44px;flex:none}
@@ -135,6 +141,11 @@ button:disabled{background:var(--deep);color:var(--soft);cursor:default}
       <button style="margin-top:16px">Create game</button>
     </form>
     <div class="links"><button class="link openHelp">How to host and play</button><button id="openHistory" class="link" hidden>Past games</button></div>
+    <footer>
+      <p>Made by Astrobytes</p>
+      <p>&copy; 2026 Astrobytes. All rights reserved.</p>
+      <nav aria-label="Legal"><a href="terms.html">Terms and Conditions</a><a href="privacy.html">Privacy Policy</a></nav>
+    </footer>
   </section>
 
   <section id="history" hidden>

@@ -9,3 +9,5 @@ The host's phone runs the game and saves it. Other phones connect straight to it
 - `peerjs.min.js` (PeerJS 1.5.4) and `qrcode.js` (qrcode-generator 1.4.4): MIT-licensed libraries
 
 There is no build step. Host these files on any static HTTPS site, such as GitHub Pages.
+
+© 2026 Astrobytes. All rights reserved. Included open-source libraries are listed in `THIRD-PARTY.txt`.
