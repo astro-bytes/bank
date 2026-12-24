@@ -107,6 +107,7 @@ button:disabled{background:var(--deep);color:var(--soft);cursor:default}
 #help li{margin-bottom:8px}
 #help h2{margin:18px 0 8px;color:var(--gold)}
 #home{flex:1;display:flex;flex-direction:column}
+#resume,#rejoin{margin-bottom:10px;overflow-wrap:anywhere}
 footer{margin-top:auto;padding-top:20px;text-align:center;font-size:14px;color:var(--soft)}
 footer p{margin:0}
 footer nav{display:flex;justify-content:center;gap:24px}
@@ -442,11 +443,11 @@ function home(code) {
   $('home').hidden = false;
   const unfinished = savedGame();
   $('resume').hidden = !unfinished;
-  if (unfinished) $('resume').textContent = unfinished.round ? `Resume your game (round ${unfinished.round})` : 'Resume your game';
+  if (unfinished) $('resume').textContent = `Resume your game (${unfinished.code})`;
   $('openHistory').hidden = !pastGames().some(inHistory);
   const last = lastSeat();
   $('rejoin').hidden = !last;
-  if (last) $('rejoin').textContent = `Rejoin as ${last.name}`;
+  if (last) $('rejoin').textContent = `Rejoin ${last.code} as ${last.name}`;
   if (code) $('joinCode').value = code;
 }
 
