@@ -59,7 +59,8 @@ function endRound(room) {
 }
 
 const saved = room => JSON.stringify({
-  phase: room.phase, pot: room.pot, rolls: room.rolls, last: room.last, turn: room.turn,
+  phase: room.phase, pot: room.pot, rolls: room.rolls, last: room.last,
+  turn: room.players[room.turn].id, // by id, since the host can reorder players before undoing
   players: room.players.map(p => [p.id, p.score, p.out, p.gained]),
 });
 
@@ -133,11 +134,21 @@ const actions = {
     need(room.host === me.id, 'Only the host can undo.');
     need(room.undo, 'There is nothing to undo.');
     const { players, ...rest } = JSON.parse(room.undo);
+    rest.turn = Math.max(0, room.players.findIndex(p => p.id === rest.turn));
     Object.assign(room, rest, { undo: null, rollAt: 0 });
     for (const [id, score, out, gained] of players) {
       const p = room.players.find(x => x.id === id);
       if (p) Object.assign(p, { score, out, gained });
     }
+  },
+  move(room, me, body) {
+    need(room.host === me.id, 'Only the host can change the order.');
+    const from = room.players.findIndex(p => p.id === body.id), to = from + (body.up ? -1 : 1);
+    need(from >= 0 && to >= 0 && to < room.players.length, "They can't move any further.");
+    const roller = room.players[room.turn];
+    [room.players[from], room.players[to]] = [room.players[to], room.players[from]];
+    // Mid-game it stays the same person's turn. In the lobby, whoever is first starts.
+    if (room.phase !== 'lobby') room.turn = room.players.indexOf(roller);
   },
   remove(room, me, body) {
     need(room.host === me.id, 'Only the host can remove players.');
