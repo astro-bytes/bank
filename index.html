@@ -37,6 +37,9 @@ button:disabled{background:var(--deep);color:var(--soft);cursor:default}
 #pot{font-size:84px;font-weight:900;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
 #news{text-align:center;min-height:50px;margin:4px 0 12px}
 #bank{font-size:30px;min-height:92px;border-radius:22px;margin-bottom:10px}
+#proxy button{margin-bottom:8px}
+#addForm{margin-top:12px}
+#addForm button{width:96px;flex:none}
 #pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #pad button{font-size:20px}
 #pad .wide{grid-column:span 2}
@@ -48,20 +51,23 @@ li:first-child{border:0}
 li .n{flex:1;overflow-wrap:anywhere}
 li small{display:block;color:var(--soft);font-size:14px}
 li b{font-variant-numeric:tabular-nums}
+li .sure{width:auto!important;text-decoration:underline}
 li .x{width:44px;min-height:44px;background:none;color:#fff;padding:0}
 #err{position:fixed;left:16px;right:16px;bottom:16px;max-width:428px;margin:auto;background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;font-weight:700;box-shadow:0 4px 20px #0006}
-#offline{background:var(--gold);color:var(--ink);text-align:center;font-weight:700;padding:6px}
+#offline{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--gold);color:var(--ink);font-weight:700;padding:8px 16px}
+#offline button{width:auto;min-height:44px;flex:none}
 summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<div id="offline" role="status" hidden></div>
+<div id="offline" hidden><span id="offlineText" role="status"></span><button id="reconnect">Reconnect</button></div>
 <main>
   <section id="home">
     <h1>Bank</h1>
     <p>Build the pot, bank before the 7.</p>
     <button id="resume" class="gold" hidden>Resume your game</button>
+    <button id="rejoin" class="gold" hidden></button>
     <label for="name">Your name</label>
     <input id="name" maxlength="16" autocomplete="nickname">
     <form id="joinForm">
@@ -97,6 +103,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:p
     <div id="pot"></div>
     <div id="news" role="status"></div>
     <button id="bank" class="gold">Bank</button>
+    <div id="proxy"></div>
     <p id="padTitle"></p>
     <div id="pad"></div>
     <button id="next" class="gold">Next round</button>
@@ -108,6 +115,11 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:p
   <section id="table" hidden>
     <h2 id="listTitle">Players</h2>
     <div class="box" style="margin-top:0"><ol id="players"></ol></div>
+    <form id="addForm" hidden>
+      <label for="addName">Add someone without a phone</label>
+      <div class="row"><input id="addName" maxlength="16" autocomplete="off" placeholder="Their name"><button>Add</button></div>
+      <p style="margin-top:8px">You'll bank for them from this phone.</p>
+    </form>
     <details><summary>Rules</summary>
       <p>Rolls 1 to 3 are safe. A 7 adds 70 and anything else adds its total.</p>
       <p>From roll 4, a 7 ends the round and anyone who hasn't banked gets nothing. Doubles double the pot. Anything else adds its total.</p>
@@ -129,7 +141,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem(k); } catch {} },
 };
-let seat = null, state = null, room = null, waitUntil = 0, waitTimer, errTimer, shownRoll = '';
+let seat = null, state = null, room = null, waitUntil = 0, waitTimer, errTimer, shownRoll = '', removing = null, removeTimer;
 
 function showError(msg) {
   $('err').textContent = msg; $('err').hidden = false;
@@ -145,7 +157,10 @@ const RETRY = 3000, GIVE_UP = 15000;
 let peer = null, link = null, heard = 0, retryTimer, joinTimer, joining = null;
 const guests = new Map();             // connection -> { token, heard }
 
-function status(text) { $('offline').textContent = text || ''; $('offline').hidden = !text; }
+function status(text) {
+  $('offlineText').textContent = text || ''; $('offline').hidden = !text;
+  if (state) render();
+}
 
 function disconnect() {
   clearTimeout(retryTimer); clearTimeout(joinTimer);
@@ -158,7 +173,7 @@ function hostGame(game) {
   disconnect();
   room = game;
   const me = room.players.find(p => p.id === room.host);
-  for (const p of room.players) p.online = p === me;
+  for (const p of room.players) p.online = p === me || !!p.noPhone;
   seat = { code: room.code, token: me.token };
   history.replaceState(null, '', '#' + room.code);
   update();
@@ -169,7 +184,7 @@ function openHostPeer() {
   clearTimeout(retryTimer);
   const old = peer; peer = null; old?.destroy();
   guests.clear();
-  for (const p of room.players) p.online = p.id === room.host;
+  for (const p of room.players) p.online = p.id === room.host || !!p.noPhone;
   // The saved token lets this phone reclaim the same code after a reload.
   const mine = peer = new Peer(PREFIX + room.code, { ...PEER_OPTIONS, token: room.peerToken });
   const retry = () => { if (peer === mine) { clearTimeout(retryTimer); retryTimer = setTimeout(checkHost, RETRY); } };
@@ -203,7 +218,7 @@ function fromGuest(conn, msg) {
       for (const [other, g] of guests) if (g.token === player.token) { guests.delete(other); other.close(); }
       guests.set(conn, { token: player.token, heard: Date.now() });
       player.online = true;
-      tell(conn, { type: 'seat', token: player.token });
+      tell(conn, { type: 'seat', token: player.token, name: player.name });
       update();
     } else if (msg.type === 'act' && guest) {
       const me = room.players.find(p => p.token === guest.token);
@@ -258,7 +273,7 @@ function dial() {
   const retry = () => {
     if (peer !== mine) return;
     link = null;
-    status('Reconnecting to the host’s phone…');
+    status(seat ? 'Lost the host’s phone. Trying again…' : 'Connecting…');
     clearTimeout(retryTimer); retryTimer = setTimeout(dial, RETRY);
   };
   mine.on('error', retry);
@@ -285,6 +300,7 @@ function fromHost(msg) {
     seat = { code: joining.code, token: msg.token };
     joining.hello = { type: 'resume', token: msg.token };
     store.set('bank-' + seat.code, seat.token);
+    store.set('bank-last', { saved: Date.now(), code: seat.code, name: msg.name });
     history.replaceState(null, '', '#' + seat.code);
   } else if (msg.type === 'state') { status(''); show(msg.state); }
   else if (msg.type === 'error') {
@@ -309,7 +325,7 @@ setInterval(() => {
 // --- Both ---
 function act(name, body) {
   if (room) {
-    try { Bank.act(room, room.players.find(p => p.id === room.host), name, body); update(); }
+    try { Bank.act(room, room.players.find(p => p.id === room.host), name, body); update(); return true; }
     catch (err) { showError(err instanceof Bank.GameError ? err.message : 'Something went wrong.'); }
   } else if (link?.open) link.send({ type: 'act', name, body });
   else showError('Not connected to the host yet.');
@@ -323,7 +339,15 @@ function home(code) {
   for (const id of ['lobby', 'game', 'table']) $(id).hidden = true;
   $('home').hidden = false;
   $('resume').hidden = !savedGame();
+  const last = lastSeat();
+  $('rejoin').hidden = !last;
+  if (last) $('rejoin').textContent = `Rejoin as ${last.name}`;
   if (code) $('joinCode').value = code;
+}
+
+function lastSeat() {
+  const last = store.get('bank-last'), token = last && store.get('bank-' + last.code);
+  return token && Date.now() - last.saved < 24 * 3600 * 1000 ? { code: last.code, name: last.name, token } : null;
 }
 
 function savedGame() {
@@ -370,9 +394,15 @@ function drawControls(s, me, roller) {
   const canRoll = playing && host;
   const waiting = Date.now() < waitUntil;
   $('bank').hidden = !playing;
-  $('bank').disabled = me.out || s.rolls < 3;
+  $('bank').disabled = me.out || s.rolls < 3 || (!room && !link);
   $('bank').textContent = me.out ? (me.gained != null ? `Banked ${me.gained.toLocaleString()}` : 'Sitting out')
     : s.rolls < 3 ? `Bank opens in ${3 - s.rolls}` : `Bank ${s.pot.toLocaleString()}`;
+  const proxies = host && playing && s.rolls >= 3 ? s.players.filter(p => (p.noPhone || !p.online) && p.id !== s.me && !p.out) : [];
+  $('proxy').replaceChildren(...proxies.map(p => {
+    const b = el('button', `Bank ${s.pot.toLocaleString()} for ${p.name}`);
+    b.dataset.id = p.id;
+    return b;
+  }));
   $('pad').hidden = $('padTitle').hidden = !canRoll;
   $('padTitle').textContent = waiting ? 'Last chance to bank…' : 'Host: tap what the dice show';
   if (!$('pad').hidden) {
@@ -401,14 +431,15 @@ function drawPlayers(s) {
     const li = el('li'), name = el('span', p.name + (p.id === s.me ? ' (you)' : ''), 'n');
     const notes = [];
     if (p.id === s.host) notes.push('host');
+    if (p.noPhone) notes.push('no phone');
     if (!p.online) notes.push('offline');
     if (p.id === s.turn) notes.push('rolls next');
     if (p.gained != null) notes.push(p.gained ? `banked ${p.gained.toLocaleString()}` : 'busted');
     if (notes.length) name.append(el('small', notes.join(', ')));
     li.append(name);
     if (s.phase !== 'lobby') li.append(el('b', p.score.toLocaleString()));
-    if (s.host === s.me && p.id !== s.me && (s.phase === 'lobby' || !p.online)) {
-      const x = el('button', '✕', 'x');
+    if (s.host === s.me && p.id !== s.me && (s.phase === 'lobby' || !p.online || (p.noPhone && s.phase !== 'playing'))) {
+      const x = el('button', removing === p.id ? 'Remove?' : '✕', removing === p.id ? 'x sure' : 'x');
       x.setAttribute('aria-label', 'Remove ' + p.name);
       x.dataset.remove = p.id;
       li.append(x);
@@ -436,6 +467,7 @@ function render() {
   $('home').hidden = true; $('table').hidden = false;
   $('lobby').hidden = !lobby; $('game').hidden = lobby;
   drawPlayers(s);
+  $('addForm').hidden = !host || s.phase === 'over';
   if (lobby) {
     $('code').textContent = s.code;
     drawInvite(s.code);
@@ -460,13 +492,21 @@ $('joinForm').onsubmit = e => {
   const name = myName(), code = $('joinCode').value.trim().toUpperCase();
   if (!name) return showError('Enter your name first.');
   if (!/^[A-Z]{4}$/.test(code)) return showError('Enter the 4-letter code from the host.');
-  joinGame(code, { type: 'join', name });
+  // Typing the name and code you already had puts you back in your own seat.
+  const last = lastSeat();
+  const mine = last && last.code === code && last.name.toLowerCase() === name.toLowerCase();
+  joinGame(code, mine ? { type: 'resume', token: last.token } : { type: 'join', name });
 };
 $('createForm').onsubmit = e => {
   e.preventDefault();
   const name = myName();
   if (!name) return showError('Enter your name first.');
   hostGame(Bank.create(name, Number($('rounds').value)));
+};
+$('rejoin').onclick = () => { const last = lastSeat(); if (last) joinGame(last.code, { type: 'resume', token: last.token }); };
+$('reconnect').onclick = () => {
+  if (room) openHostPeer();
+  else if (joining) { status('Connecting…'); dial(); }
 };
 $('resume').onclick = () => hostGame(savedGame());
 $('share').onclick = async () => {
@@ -485,7 +525,24 @@ $('pad').onclick = e => {
 $('next').onclick = () => act('next');
 $('again').onclick = () => act('again');
 $('undo').onclick = () => act('undo');
-$('players').onclick = e => { const id = e.target.dataset.remove; if (id) act('remove', { id }); };
+$('proxy').onclick = e => {
+  const id = e.target.dataset.id;
+  if (id) act('bank', { id, n: state.rolls, round: state.round });
+};
+$('addForm').onsubmit = e => {
+  e.preventDefault();
+  if (!$('addName').value.trim()) return showError('Enter their name first.');
+  if (act('add', { name: $('addName').value })) $('addName').value = '';
+};
+$('players').onclick = e => {
+  const id = e.target.dataset.remove;
+  if (!id) return;
+  clearTimeout(removeTimer);
+  // Once the game has started, removing someone loses their score, so ask for a second tap.
+  if (state.phase === 'lobby' || removing === id) { removing = null; act('remove', { id }); return; }
+  removing = id; render();
+  removeTimer = setTimeout(() => { removing = null; render(); }, 3000);
+};
 $('leave').onclick = () => { const code = seat.code; history.replaceState(null, '', location.pathname); home(code); };
 
 let lock = null;

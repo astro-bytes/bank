@@ -15,15 +15,15 @@ function cleanName(value) {
   return name;
 }
 
-function join(room, rawName) {
+function join(room, rawName, noPhone = false) {
   const name = cleanName(rawName);
   const same = room.players.find(p => p.name.toLowerCase() === name.toLowerCase());
   // Someone whose phone lost its place can get back in by typing the same name.
-  if (same && !same.online && same.id !== room.host) { same.token = newId(); return same; }
+  if (same && !noPhone && !same.online && same.id !== room.host) { same.token = newId(); return same; }
   need(!same, 'Someone already has that name.');
   need(room.players.length < MAX_PLAYERS, 'This game is full.');
   // Someone who joins mid-round sits out until the next one.
-  const player = { id: newId(), token: newId(), name, score: 0, out: room.phase === 'playing', gained: null, online: true };
+  const player = { id: newId(), token: newId(), name, score: 0, out: room.phase === 'playing', gained: null, online: true, noPhone };
   room.players.push(player);
   return player;
 }
@@ -105,8 +105,19 @@ const actions = {
     need(Number.isInteger(body.sum) && body.sum >= 2 && body.sum <= 12, 'Enter a total from 2 to 12.');
     applyRoll(room, { sum: body.sum, double: body.sum === 2 || body.sum === 12 });
   },
+  add(room, me, body) {
+    need(room.host === me.id, 'Only the host can add players.');
+    need(room.phase !== 'over', 'Start a new game first.');
+    join(room, body.name, true);
+  },
   bank(room, me, body) {
-    need(room.phase === 'playing' && !me.out, "You're out of this round.");
+    if (body.id && body.id !== me.id) {
+      // The host banks for people without a phone, or whose phone has dropped off.
+      need(room.host === me.id, 'Only the host can bank for someone else.');
+      me = room.players.find(p => p.id === body.id && (p.noPhone || !p.online));
+      need(me, 'They can bank from their own phone.');
+    }
+    need(room.phase === 'playing' && !me.out, 'Already out of this round.');
     need(room.rolls >= SAFE_ROLLS, 'You can bank after the third roll.');
     need(body.n === room.rolls && body.round === room.round, 'Too late, the dice were already rolled.');
     me.score += room.pot; me.gained = room.pot; me.out = true;
@@ -155,7 +166,7 @@ function view(room, me) {
     pot: room.pot, rolls: room.rolls, last: room.last, wait: Math.max(0, room.rollAt - Date.now()),
     canUndo: !!room.undo, me: me.id, host: room.host,
     turn: room.phase === 'playing' ? room.players[room.turn].id : null,
-    players: room.players.map(p => ({ id: p.id, name: p.name, score: p.score, out: p.out, gained: p.gained, online: p.online })),
+    players: room.players.map(p => ({ id: p.id, name: p.name, score: p.score, out: p.out, gained: p.gained, online: p.online, noPhone: !!p.noPhone })),
   };
 }
 
