@@ -54,7 +54,7 @@ button:disabled{background:var(--deep);color:var(--soft);cursor:default}
 #addr{overflow-wrap:anywhere;color:var(--gold)}
 #qr{flex:none}
 #qr svg{display:block;width:150px;height:150px;border-radius:12px;background:#fff}
-#code{font-size:40px;font-weight:900;letter-spacing:.06em;line-height:1.2}
+#code{font-size:clamp(26px,10vw,40px);font-weight:900;letter-spacing:.04em;line-height:1.2}
 .stats{display:grid;grid-template-columns:1fr 1.7fr 1fr;align-items:end;text-align:center;margin-top:4px}
 .stats span{display:block;font-size:14px;color:var(--soft)}
 .stats b{display:block;font-size:26px;line-height:1.2;font-weight:900;font-variant-numeric:tabular-nums}
@@ -78,8 +78,8 @@ button:disabled{background:var(--deep);color:var(--soft);cursor:default}
 .p.banked{background:var(--gold);color:var(--ink)}
 .p.busted{color:var(--soft)}
 .p .who{flex:1}
-.p .n{display:block;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.p small{display:block;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p .n{display:block;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.p small{display:block;font-size:14px;line-height:1.25}
 .p b{font-size:20px;font-variant-numeric:tabular-nums}
 .p .proxy{width:auto;min-height:44px;padding:0 10px;border-radius:10px;flex:none;margin-right:-4px}
 .many .p{min-height:44px;padding-block:2px}
@@ -613,7 +613,7 @@ function drawPlayers(s) {
     const gold = over ? p.score === top : !lobby && p.gained > 0;
     const li = el('li', null, 'p' + (p.id === s.me ? ' me' : '') + (gold ? ' banked' : '') + (s.phase === 'roundEnd' && p.gained === 0 ? ' busted' : ''));
     const who = el('div', null, 'who'), proxy = host && playing && !editing && s.rolls >= 3 && !p.out && p.id !== s.me && (p.noPhone || !p.online);
-    who.append(el('span', p.name + (p.id === s.me ? ' (you)' : ''), 'n'));
+    who.append(el('span', p.id === s.me ? 'You' : p.name, 'n'));
     const status = playerStatus(s, p);
     const line = proxy ? `${p.score.toLocaleString()} pts${p.id === s.turn ? ', next' : ''}` : status;
     if (line) who.append(el('small', line));
@@ -645,6 +645,16 @@ function editButtons(li, s, p, i, count) {
   } else li.append(el('span', null, 'x'));
 }
 
+// Names are never cut off: shrink a long one until it fits on a line, then let it wrap.
+function fitNames() {
+  for (const n of document.querySelectorAll('#players .n')) {
+    n.style.whiteSpace = 'nowrap'; n.style.fontSize = '';
+    for (let size = 16; n.scrollWidth > n.clientWidth && size >= 12; size--) n.style.fontSize = size + 'px';
+    n.style.whiteSpace = '';
+  }
+}
+addEventListener('resize', fitNames);
+
 let invited = '';
 const inviteUrl = code => location.origin + location.pathname + '#' + code;
 function drawInvite(code) {
@@ -672,6 +682,7 @@ function render() {
   $('leave').hidden = editing;
   $('gameCode').hidden = lobby || editing;
   $('gameCode').lastElementChild.textContent = s.code;
+  fitNames();
   if (lobby) {
     $('code').textContent = s.code;
     drawInvite(s.code);
