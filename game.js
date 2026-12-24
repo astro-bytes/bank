@@ -54,12 +54,15 @@ function nextTurn(room) {
 }
 
 function endRound(room) {
+  // Keep what everyone banked, for the score sheet. Someone who sat the round out has no entry.
+  (room.log ||= []).push({ round: room.round, lost: room.last?.effect === 'bust' ? room.last.lost : 0, gained: Object.fromEntries(room.players.filter(p => p.gained !== null).map(p => [p.id, p.gained])) });
   room.phase = room.round >= room.rounds ? 'over' : 'roundEnd';
   room.turn = (room.turn + 1) % room.players.length;
 }
 
 const saved = room => JSON.stringify({
   phase: room.phase, pot: room.pot, rolls: room.rolls, last: room.last,
+  logged: (room.log || []).length,
   turn: room.players[room.turn].id, // by id, since the host can reorder players before undoing
   players: room.players.map(p => [p.id, p.score, p.out, p.gained]),
 });
@@ -133,7 +136,8 @@ const actions = {
   undo(room, me) {
     need(room.host === me.id, 'Only the host can undo.');
     need(room.undo, 'There is nothing to undo.');
-    const { players, ...rest } = JSON.parse(room.undo);
+    const { players, logged, ...rest } = JSON.parse(room.undo);
+    room.log = (room.log || []).slice(0, logged);
     rest.turn = Math.max(0, room.players.findIndex(p => p.id === rest.turn));
     Object.assign(room, rest, { undo: null, rollAt: 0 });
     for (const [id, score, out, gained] of players) {
@@ -167,7 +171,7 @@ const actions = {
     need(room.host === me.id, 'Only the host can restart.');
     need(room.phase === 'over', 'The game is still going.');
     for (const p of room.players) { p.score = 0; p.out = false; p.gained = null; }
-    Object.assign(room, { gameId: newId(), phase: 'lobby', round: 0, pot: 0, rolls: 0, last: null, turn: 0, undo: null });
+    Object.assign(room, { gameId: newId(), phase: 'lobby', round: 0, pot: 0, rolls: 0, last: null, turn: 0, undo: null, log: [] });
   },
 };
 
@@ -175,7 +179,7 @@ function view(room, me) {
   return {
     gameId: room.gameId, code: room.code, phase: room.phase, round: room.round, rounds: room.rounds,
     pot: room.pot, rolls: room.rolls, last: room.last, wait: Math.max(0, room.rollAt - Date.now()),
-    canUndo: !!room.undo, me: me.id, host: room.host,
+    log: room.log || [], canUndo: !!room.undo, me: me.id, host: room.host,
     turn: room.phase === 'playing' ? room.players[room.turn].id : null,
     players: room.players.map(p => ({ id: p.id, name: p.name, score: p.score, out: p.out, gained: p.gained, online: p.online, noPhone: !!p.noPhone })),
   };

@@ -131,8 +131,8 @@ main:has(#table:not([hidden]))~#err{bottom:84px}
 .past>div{padding:0 14px 12px}
 .past li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--red)}
 .past .row{margin-top:10px}
-#help{width:100%;max-width:460px;height:100dvh;max-height:none;margin:0 auto;border:0;padding:10px 16px 28px;background:var(--red);color:#fff;overflow-y:auto}
-#help::backdrop{background:var(--deep)}
+#help,#sheet{width:100%;max-width:460px;height:100dvh;max-height:none;margin:0 auto;border:0;padding:10px 16px 28px;background:var(--red);color:#fff;overflow-y:auto}
+#help::backdrop,#sheet::backdrop{background:var(--deep)}
 #help ol,#help ul{margin:0 0 12px;padding-left:24px}
 #help li{margin-bottom:8px}
 #help h2{margin:18px 0 8px;color:var(--gold)}
@@ -147,6 +147,28 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
 #offline{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--gold);color:var(--ink);font-weight:700;padding:8px 16px}
 #offline button{width:auto;min-height:44px;flex:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.ladder{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:7px}
+.ladder li{margin:0;background:var(--deep);border-radius:14px;padding:9px 12px}
+.ladder .top{display:flex;align-items:baseline;gap:8px;line-height:1.2}
+.ladder .top b{flex:1;font-size:18px;overflow-wrap:anywhere}
+.ladder .pts{font-weight:900;font-size:19px}
+.ladder .sub{font-size:14px;color:var(--soft)}
+.ladder .lead{background:var(--gold);color:var(--ink)}.ladder .lead .sub{color:inherit}
+.ladder .me{box-shadow:inset 0 0 0 2px #fff}
+.rank{width:22px;font-weight:900}
+.under{padding-left:30px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
+.facts div{background:var(--deep);border-radius:14px;padding:9px 12px}
+.facts span{display:block;font-size:14px;color:var(--soft)}
+.facts b{font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+/* One bar for each round. */
+.bars{display:flex;align-items:flex-end;gap:3px;height:28px;margin-top:6px}
+.bars i{flex:1;border-radius:3px 3px 0 0;background:var(--gold);min-height:5px}
+.bars .bust,.bars .todo{height:4px;min-height:0;border-radius:3px;background:#ffffff4d}
+.bars .todo{background:#ffffff1a}
+.ladder .lead .bars i{background:var(--ink)}
+.ladder .lead .bars .bust{background:#00000047}
+.ladder .lead .bars .todo{background:#0000001a}
 </style>
 </head>
 <body>
@@ -239,11 +261,18 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
     <button id="done" class="gold" hidden>Done</button>
     <div class="links">
       <button id="edit" class="link">Players</button>
+      <button id="openSheet" class="link" hidden>Score sheet</button>
       <button class="link openHelp">Help</button>
     </div>
     <p id="gameCode">Join code <b></b></p>
   </section>
 </main>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="bar"><button id="closeSheet" aria-label="Close">✕</button><h1 id="sheetTitle">Score sheet</h1></div>
+  <div id="facts" class="facts"></div>
+  <ul id="ranks" class="ladder"></ul>
+  <p style="margin-top:12px;color:var(--soft)">One bar for each round. Taller means more points, and a flat line means a 7 came first.</p>
+</dialog>
 <dialog id="help" aria-labelledby="helpTitle">
   <div class="bar"><button id="closeHelp" aria-label="Close">✕</button><h1 id="helpTitle">How to play</h1></div>
   <h2>If you're hosting</h2>
@@ -710,6 +739,30 @@ function drawInvite(code) {
   $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 12, scalable: true });
 }
 
+// Everyone ranked, with a bar for what they banked each round.
+function drawSheet() {
+  const s = state, nameOf = p => p.id === s.me ? 'You' : p.name;
+  const all = s.log.flatMap(h => s.players.filter(p => h.gained[p.id]).map(p => ({ p, n: h.gained[p.id] }))), most = Math.max(0, ...all.map(x => x.n));
+  const who = [...new Set(all.filter(x => x.n === most).map(x => nameOf(x.p)))], lost = s.log.reduce((a, h) => h.lost > (a?.lost || 0) ? h : a, null);
+  const fact = (label, value) => { const d = el('div'); d.append(el('span', label), el('b', value)); return d; };
+  $('facts').replaceChildren(fact('Biggest bank', most ? `${most.toLocaleString()}, ${who.length > 2 ? `${who.length} people` : who.join(' and ')}` : 'None yet'), fact('Biggest pot lost', lost ? `${lost.lost.toLocaleString()}, round ${lost.round}` : 'None yet'));
+  const ranked = [...s.players].sort((a, b) => b.score - a.score);
+  $('ranks').replaceChildren(...ranked.map(p => {
+    // People with the same score share a place.
+    const place = ranked.findIndex(x => x.score === p.score) + 1, li = el('li', null, `${place === 1 && p.score ? 'lead ' : ''}${p.id === s.me ? 'me' : ''}`), top = el('div', null, 'top'), bars = el('div', null, 'bars');
+    const played = s.log.filter(h => h.gained[p.id] != null), banked = played.filter(h => h.gained[p.id]);
+    top.append(el('span', place, 'rank'), el('b', nameOf(p)), el('span', p.score.toLocaleString(), 'pts'));
+    li.append(top, el('div', played.length ? `Banked ${banked.length} of ${played.length}${banked.length ? `, best ${Math.max(...banked.map(h => h.gained[p.id])).toLocaleString()}` : ''}` : 'Just joined', 'sub under'));
+    for (let n = 1; n <= s.rounds; n++) {
+      const h = s.log.find(x => x.round === n), got = h?.gained[p.id], bar = el('i', null, got ? '' : got === 0 ? 'bust' : 'todo');
+      if (got) bar.style.height = `${got / most * 100}%`;
+      bars.append(bar);
+    }
+    li.append(bars);
+    return li;
+  }));
+}
+
 function render() {
   const s = state;
   if (!s) return;
@@ -724,6 +777,8 @@ function render() {
   $('bar').hidden = false;
   $('title').textContent = editing ? 'Players' : lobby ? 'New game' : s.phase === 'over' ? 'Final scores' : `Round ${s.round} of ${s.rounds}`;
   $('leave').hidden = editing;
+  $('openSheet').hidden = editing || !s.log.length;
+  if ($('sheet').open) { if (s.log.length) drawSheet(); else $('sheet').close(); }
   $('gameCode').hidden = lobby || editing;
   $('gameCode').lastElementChild.textContent = s.code;
   fitNames();
@@ -816,6 +871,8 @@ $('players').onclick = e => {
 };
 for (const b of document.querySelectorAll('.openHelp')) b.onclick = () => { $('help').showModal(); $('help').scrollTop = 0; };
 $('closeHelp').onclick = () => $('help').close();
+$('openSheet').onclick = () => { drawSheet(); $('sheet').showModal(); $('sheet').scrollTop = 0; };
+$('closeSheet').onclick = () => $('sheet').close();
 let leaveTap = 0;
 $('leave').onclick = () => {
   // The host leaving pauses the game for everyone, so ask for a second tap.
