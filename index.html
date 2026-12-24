@@ -10,7 +10,8 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;min-height:100dvh;background:var(--red);color:#fff;font:17px/1.45 ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-main{max-width:460px;margin:auto;padding:10px 12px 24px}
+main{max-width:460px;min-height:100dvh;margin:auto;padding:10px 12px;display:flex;flex-direction:column}
+#table{flex:1;display:flex;flex-direction:column}
 h1{font-size:64px;line-height:1;margin:24px 0 8px;font-weight:900}
 h2{font-size:18px;margin:24px 0 8px}
 p{margin:0 0 12px}
@@ -24,7 +25,13 @@ button:disabled{background:var(--deep);color:var(--soft);cursor:default}
 .link{background:none;color:#fff;text-decoration:underline;min-height:44px;width:auto;font-weight:600}
 .row{display:flex;gap:10px}
 .box{background:var(--deep);border-radius:20px;padding:16px;margin-top:16px}
-.top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+#bar{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;margin-bottom:4px}
+#bar h1{grid-column:2;font-size:18px;line-height:1.2;margin:0;text-align:center;font-weight:800}
+#bar button{min-height:44px;border-radius:12px;padding:0}
+#leave{width:44px;background:none;color:#fff;font-size:24px}
+#undo{grid-column:3;font-size:16px}
+#gameCode{text-align:center;margin:auto 0 0;color:var(--soft)}
+#gameCode b{color:#fff;letter-spacing:.08em}
 #invite{display:flex;gap:14px;align-items:center;margin:0 0 10px;padding:12px}
 #invite p{margin:0;font-size:15px}
 #addr{overflow-wrap:anywhere;color:var(--gold)}
@@ -65,7 +72,7 @@ ol{list-style:none;margin:0;padding:0}
 .sure{width:auto;text-decoration:underline}
 .move{font-size:22px}
 .move:disabled{background:none;opacity:.3}
-.links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:4px}
+.links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;margin-top:4px}
 .links .link{padding:0}
 @media(max-height:600px){.stats #pot{font-size:48px}#bank{min-height:54px}#pad button{min-height:42px}.p{min-height:44px;padding-block:2px}}
 #addForm{margin-top:12px}
@@ -73,7 +80,6 @@ ol{list-style:none;margin:0;padding:0}
 #err{position:fixed;left:16px;right:16px;bottom:16px;max-width:428px;margin:auto;background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;font-weight:700;box-shadow:0 4px 20px #0006}
 #offline{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--gold);color:var(--ink);font-weight:700;padding:8px 16px}
 #offline button{width:auto;min-height:44px;flex:none}
-summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -103,6 +109,12 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:p
     </form>
   </section>
 
+  <header id="bar" hidden>
+    <button id="leave" aria-label="Leave game">✕</button>
+    <h1 id="title"></h1>
+    <button id="undo" aria-label="Undo last roll">Undo</button>
+  </header>
+
   <section id="lobby" hidden>
     <div id="invite" class="box">
       <div id="qr"></div>
@@ -113,7 +125,6 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:p
   </section>
 
   <section id="game" hidden>
-    <div class="top"><span id="round"></span><span id="gameCode"></span></div>
     <div class="stats">
       <div><span>Last roll</span><b id="last"></b></div>
       <div><span>Pot</span><b id="pot"></b></div>
@@ -138,15 +149,15 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:p
     </form>
     <button id="done" class="gold" hidden>Done</button>
     <div class="links">
-      <button id="undo" class="link">Undo last roll</button>
       <button id="edit" class="link">Add or reorder players</button>
-      <button id="leave" class="link">Leave</button>
+      <button id="rulesLink" class="link" aria-expanded="false" aria-controls="rules">Rules</button>
     </div>
-    <details id="rules"><summary>Rules</summary>
+    <div id="rules" hidden>
       <p>Rolls 1 to 3 are safe. A 7 adds 70 and anything else adds its total.</p>
       <p>From roll 4, a 7 ends the round and anyone who hasn't banked gets nothing. Doubles double the pot. Anything else adds its total.</p>
       <p>Bank any time after the third roll to take the whole pot. You then sit out until the next round. Most points at the end wins.</p>
-    </details>
+    </div>
+    <p id="gameCode">Join code <b></b></p>
   </section>
 </main>
 <div id="err" role="alert" hidden></div>
@@ -357,7 +368,7 @@ function show(next) { state = next; waitUntil = Date.now() + state.wait; render(
 function home(code) {
   disconnect();
   seat = null; state = null; room = null; shownRoll = ''; editing = false; status('');
-  for (const id of ['lobby', 'game', 'table']) $(id).hidden = true;
+  for (const id of ['bar', 'lobby', 'game', 'table']) $(id).hidden = true;
   $('home').hidden = false;
   $('resume').hidden = !savedGame();
   const last = lastSeat();
@@ -509,6 +520,8 @@ function drawInvite(code) {
   $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 12, scalable: true });
 }
 
+function showRules(on) { $('rules').hidden = !on; $('rulesLink').setAttribute('aria-expanded', on); }
+
 function render() {
   const s = state;
   if (!s) return;
@@ -520,7 +533,12 @@ function render() {
   $('addForm').hidden = $('orderHint').hidden = $('done').hidden = !editing;
   $('edit').hidden = !host || editing || s.phase === 'over';
   $('undo').hidden = !host || editing || !s.canUndo;
-  $('rules').hidden = $('leave').hidden = editing;
+  $('bar').hidden = false;
+  $('title').textContent = editing ? 'Players' : lobby ? 'New game' : s.phase === 'over' ? 'Final scores' : `Round ${s.round} of ${s.rounds}`;
+  $('rulesLink').hidden = $('leave').hidden = editing;
+  if (editing) showRules(false);
+  $('gameCode').hidden = lobby || editing;
+  $('gameCode').lastElementChild.textContent = s.code;
   if (lobby) {
     $('code').textContent = s.code;
     drawInvite(s.code);
@@ -528,8 +546,6 @@ function render() {
     $('start').disabled = s.players.length < 2;
     return;
   }
-  $('round').textContent = `Round ${s.round} of ${s.rounds}`;
-  $('gameCode').textContent = 'Code ' + s.code;
   drawLast(s.last);
   $('pot').textContent = s.pot.toLocaleString();
   const text = news(s, me, roller);
@@ -601,7 +617,21 @@ $('players').onclick = e => {
   removing = id; render();
   removeTimer = setTimeout(() => { removing = null; render(); }, 3000);
 };
-$('leave').onclick = () => { const code = seat.code; history.replaceState(null, '', location.pathname); home(code); };
+$('rulesLink').onclick = () => {
+  showRules($('rules').hidden);
+  if (!$('rules').hidden) $('rules').scrollIntoView({ block: 'nearest' });
+};
+let leaveTap = 0;
+$('leave').onclick = () => {
+  // The host leaving pauses the game for everyone, so ask for a second tap.
+  if (room && state.phase !== 'lobby' && state.phase !== 'over' && Date.now() - leaveTap > 3500) {
+    leaveTap = Date.now();
+    return showError('Tap ✕ again to leave. The game pauses for everyone until you resume.');
+  }
+  leaveTap = 0; $('err').hidden = true;
+  const code = seat.code; 
+  history.replaceState(null, '', location.pathname); home(code);
+};
 
 let lock = null;
 async function keepAwake() { try { lock = await navigator.wakeLock?.request('screen'); } catch {} }
