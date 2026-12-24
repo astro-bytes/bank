@@ -1,6 +1,6 @@
-# Bank
+# Bank Dice Game
 
-A web app for the dice game Bank. Roll real dice; the host enters each total and everyone banks from their own phone. The host can add people without a phone and bank for them.
+A web app for the push-your-luck dice game Bank. Roll real dice; the host enters each total and everyone banks from their own phone. The host can add people without a phone and bank for them.
 
 The host's phone runs the game and saves it. Other phones connect straight to it using WebRTC. PeerJS's free public server is used only to introduce them, so everyone needs internet to load the page and join. The host needs to keep the page open.
 

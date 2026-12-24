@@ -4,9 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#a8142a">
-<title>Bank dice game</title>
+<title>Bank Dice Game</title>
+<meta name="description" content="Roll real dice, build the pot and bank before the 7. Everyone plays from their own phone, with no app or account.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bank Dice Game">
+<meta property="og:title" content="Bank Dice Game">
+<meta property="og:description" content="Roll real dice, build the pot and bank before the 7. Everyone plays from their own phone, with no app or account.">
+<meta property="og:image" content="https://astro-bytes.github.io/bank/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two dice beside the words Bank Dice Game">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bank">
@@ -30,10 +41,10 @@ button:disabled{background:var(--deep);color:var(--soft);cursor:default}
 .link{background:none;color:#fff;text-decoration:underline;min-height:44px;width:auto;font-weight:600}
 .row{display:flex;gap:10px}
 .box{background:var(--deep);border-radius:20px;padding:16px;margin-top:16px}
-#bar,#historyBar{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;margin-bottom:4px}
-#bar h1,#historyBar h1{grid-column:2;font-size:18px;line-height:1.2;margin:0;text-align:center;font-weight:800}
-#bar button,#historyBar button{min-height:44px;border-radius:12px;padding:0}
-#leave,#closeHistory{width:44px;background:none;color:#fff;font-size:24px}
+#bar,.bar{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;margin-bottom:4px}
+#bar h1,.bar h1{grid-column:2;font-size:18px;line-height:1.2;margin:0;text-align:center;font-weight:800}
+#bar button,.bar button{min-height:44px;border-radius:12px;padding:0}
+#leave,.bar button{width:44px;background:none;color:#fff;font-size:24px}
 #undo{grid-column:3;font-size:16px}
 #gameCode{text-align:center;margin:auto 0 0;color:var(--soft)}
 #gameCode b{color:#fff;letter-spacing:.08em}
@@ -59,7 +70,7 @@ button:disabled{background:var(--deep);color:var(--soft);cursor:default}
 #pad .seven{background:var(--ink);color:#fff}
 .listHead{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 6px}
 .listHead h2{margin:0}
-ol{list-style:none;margin:0;padding:0}
+#players,.past ol{list-style:none;margin:0;padding:0}
 #players{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .p{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 10px;border-radius:12px;background:var(--deep)}
 .p.me{box-shadow:inset 0 0 0 2px #fff}
@@ -88,6 +99,11 @@ ol{list-style:none;margin:0;padding:0}
 .past>div{padding:0 14px 12px}
 .past li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--red)}
 .past .row{margin-top:10px}
+#help{width:100%;max-width:460px;height:100dvh;max-height:none;margin:0 auto;border:0;padding:10px 16px 28px;background:var(--red);color:#fff;overflow-y:auto}
+#help::backdrop{background:var(--deep)}
+#help ol,#help ul{margin:0 0 12px;padding-left:24px}
+#help li{margin-bottom:8px}
+#help h2{margin:18px 0 8px;color:var(--gold)}
 #err{position:fixed;left:16px;right:16px;bottom:16px;max-width:428px;margin:auto;background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;font-weight:700;box-shadow:0 4px 20px #0006}
 #offline{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--gold);color:var(--ink);font-weight:700;padding:8px 16px}
 #offline button{width:auto;min-height:44px;flex:none}
@@ -118,13 +134,13 @@ ol{list-style:none;margin:0;padding:0}
       <p style="margin:12px 0 0">You'll be the host: you enter each dice roll, and you can play too. The game runs on this phone, so keep this page open.</p>
       <button style="margin-top:16px">Create game</button>
     </form>
-    <button id="openHistory" class="link" hidden>Past games</button>
+    <div class="links"><button class="link openHelp">How to host and play</button><button id="openHistory" class="link" hidden>Past games</button></div>
   </section>
 
   <section id="history" hidden>
-    <div id="historyBar"><button id="closeHistory" aria-label="Close past games">✕</button><h1>Past games</h1></div>
+    <div class="bar"><button id="closeHistory" aria-label="Close past games">✕</button><h1>Past games</h1></div>
     <div id="pastList"></div>
-    <p style="margin-top:14px;color:var(--soft)">Saved only on this phone, in this browser. The last 30 games are kept.</p>
+    <p style="margin-top:14px;color:var(--soft)">Saved only on this phone, in this browser. Up to 30 games are kept.</p>
   </section>
 
   <header id="bar" hidden>
@@ -138,7 +154,7 @@ ol{list-style:none;margin:0;padding:0}
       <div id="qr"></div>
       <div><p>To join, scan this or go to <b id="addr"></b></p><div id="code"></div></div>
     </div>
-    <div class="row"><button id="share">Share link</button><button id="start" class="gold">Start game</button></div>
+    <div class="row"><button id="share">Share invite</button><button id="start" class="gold">Start game</button></div>
     <p id="lobbyWait" style="margin-top:12px">Waiting for the host to start.</p>
   </section>
 
@@ -151,7 +167,7 @@ ol{list-style:none;margin:0;padding:0}
     <div id="news" role="status"></div>
     <button id="bank" class="gold">Bank</button>
     <button id="next" class="gold">Next round</button>
-    <button id="again" class="gold">Play again</button>
+    <div id="endButtons" class="row"><button id="again" class="gold">Play again</button><button id="save">Save scores</button></div>
     <p id="padTitle"></p>
     <div id="pad"></div>
   </section>
@@ -168,16 +184,40 @@ ol{list-style:none;margin:0;padding:0}
     <button id="done" class="gold" hidden>Done</button>
     <div class="links">
       <button id="edit" class="link">Add or reorder players</button>
-      <button id="rulesLink" class="link" aria-expanded="false" aria-controls="rules">Rules</button>
-    </div>
-    <div id="rules" hidden>
-      <p>Rolls 1 to 3 are safe. A 7 adds 70 and anything else adds its total.</p>
-      <p>From roll 4, a 7 ends the round and anyone who hasn't banked gets nothing. Doubles double the pot. Anything else adds its total.</p>
-      <p>Bank any time after the third roll to take the whole pot. You then sit out until the next round. Most points at the end wins.</p>
+      <button class="link openHelp">How to play</button>
     </div>
     <p id="gameCode">Join code <b></b></p>
   </section>
 </main>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="bar"><button id="closeHelp" aria-label="Close">✕</button><h1 id="helpTitle">How to play</h1></div>
+  <h2>If you're hosting</h2>
+  <ol>
+    <li>Type your name, pick the number of rounds and tap <b>Create game</b>.</li>
+    <li>Show people the QR code, or share the joining steps below.</li>
+    <li>Tap <b>Add or reorder players</b> to add people without a phone and match the order to your seats.</li>
+    <li>Tap <b>Start game</b>. Players take turns rolling two real dice.</li>
+    <li>After each roll, ask if anyone wants to bank, then tap the next total once the dice land. From roll 4, use <b>Doubles</b> for any pair.</li>
+    <li>Tap <b>Bank</b> next to anyone without a phone when they call it. If you enter a wrong number, tap <b>Undo</b>.</li>
+    <li>When the game ends, anyone who wants to keep the results can tap <b>Save scores</b>.</li>
+  </ol>
+  <p>The game runs on your phone, so keep this page open and your phone charged. If it closes, open the site again and tap <b>Resume your game</b>.</p>
+  <h2>If you're joining</h2>
+  <ol>
+    <li>Get on the same Wi-Fi as the host.</li>
+    <li>Scan the host's QR code or open their link.</li>
+    <li>Type your name and tap <b>Join game</b>. If your phone asks about local network access, tap <b>Allow</b>.</li>
+    <li>From the third roll on, tap <b>Bank</b> whenever you want to take the pot.</li>
+  </ol>
+  <button id="shareSteps" class="gold">Share joining steps</button>
+  <h2>Rules</h2>
+  <ul>
+    <li><b>Rolls 1 to 3</b> are safe. A 7 adds 70, and anything else adds its total.</li>
+    <li><b>From roll 4</b>, a 7 ends the round and anyone who hasn't banked gets nothing. Doubles double the pot. Anything else adds its total.</li>
+    <li><b>Banking</b> gives you the whole pot, and you sit out until the next round. Bank before the dice are thrown.</li>
+    <li><b>Most points</b> after the last round wins.</li>
+  </ul>
+</dialog>
 <div id="err" role="alert" hidden></div>
 
 <script src="qrcode.js"></script>
@@ -352,7 +392,7 @@ function fromHost(msg) {
     store.set('bank-' + seat.code, seat.token);
     store.set('bank-last', { saved: Date.now(), code: seat.code, name: msg.name });
     history.replaceState(null, '', '#' + seat.code);
-  } else if (msg.type === 'state') { status(''); remember(msg.state); show(msg.state); }
+  } else if (msg.type === 'state') { status(''); show(msg.state); }
   else if (msg.type === 'error') {
     if (!seat) home(joining.code);
     showError(msg.text);
@@ -391,7 +431,7 @@ function home(code) {
   const unfinished = savedGame();
   $('resume').hidden = !unfinished;
   if (unfinished) $('resume').textContent = unfinished.round ? `Resume your game (round ${unfinished.round})` : 'Resume your game';
-  $('openHistory').hidden = !pastGames().some(g => g.phase !== 'lobby');
+  $('openHistory').hidden = !pastGames().some(inHistory);
   const last = lastSeat();
   $('rejoin').hidden = !last;
   if (last) $('rejoin').textContent = `Rejoin as ${last.name}`;
@@ -403,19 +443,20 @@ function lastSeat() {
   return token && Date.now() - last.saved < 24 * 3600 * 1000 ? { code: last.code, name: last.name, token } : null;
 }
 
-// ---- Past games, saved on this phone. The host's copy includes everything needed to resume. ----
+// ---- Games saved on this phone. ----
+// The host's game in progress is always saved, so it can be resumed. Final scores stay only if someone taps Save.
 const KEEP = 30;
 const pastGames = () => { const g = store.get('bank-games'); return Array.isArray(g) ? g : []; };
+const isKept = id => pastGames().some(g => g.id === id && g.kept);
+const inHistory = g => g.kept || (g.room && g.phase !== 'lobby' && g.phase !== 'over');
 
-function remember(view, fullGame) {
-  if (!view.gameId || (view.phase === 'lobby' && !fullGame)) return;
+function remember(view, fullGame, keep = false) {
   const entry = {
     id: view.gameId, saved: Date.now(), code: view.code, phase: view.phase, round: view.round, rounds: view.rounds,
     players: view.players.map(p => ({ name: p.name, score: p.score, me: p.id === view.me })), room: fullGame,
+    kept: view.phase === 'over' && (keep || isKept(view.gameId)),
   };
-  // Keep only the current lobby, so games that never started don't push out real ones.
-  const others = pastGames().filter(g => g.id !== entry.id && g.phase !== 'lobby');
-  store.set('bank-games', [entry, ...others].slice(0, KEEP));
+  store.set('bank-games', [entry, ...pastGames().filter(g => g.id !== entry.id && inHistory(g))].slice(0, KEEP));
 }
 
 // The host's most recent unfinished game, or the one with this code.
@@ -435,7 +476,7 @@ function moveOldSave() {
 }
 
 function drawHistory() {
-  const games = pastGames().filter(g => g.phase !== 'lobby');
+  const games = pastGames().filter(inHistory);
   $('pastList').replaceChildren(...games.map(g => {
     const over = g.phase === 'over', ranked = [...g.players].sort((a, b) => b.score - a.score);
     const winners = ranked.filter(p => p.score === ranked[0].score).map(p => p.name);
@@ -448,10 +489,9 @@ function drawHistory() {
       li.append(el('span', p.name + (p.me ? ' (you)' : '')), el('b', p.score.toLocaleString()));
       scores.append(li);
     }
-    const token = store.get('bank-' + g.code);
-    if (!over && (g.room || token)) {
-      const go = el('button', g.room ? 'Resume' : 'Rejoin', 'gold');
-      go.onclick = () => { $('history').hidden = true; g.room ? hostGame(g.room) : joinGame(g.code, { type: 'resume', token }); if (!g.room) $('home').hidden = false; };
+    if (!over) {
+      const go = el('button', 'Resume', 'gold');
+      go.onclick = () => hostGame(g.room);
       buttons.append(go);
     }
     const del = el('button', 'Delete');
@@ -524,7 +564,11 @@ function drawControls(s, me, roller) {
   clearTimeout(waitTimer);
   if (waiting) waitTimer = setTimeout(render, waitUntil - Date.now() + 20);
   $('next').hidden = !(host && s.phase === 'roundEnd');
-  $('again').hidden = !(host && s.phase === 'over');
+  $('endButtons').hidden = s.phase !== 'over';
+  $('again').hidden = !host;
+  const kept = s.phase === 'over' && isKept(s.gameId);
+  $('save').disabled = kept;
+  $('save').textContent = kept ? 'Saved ✓' : 'Save scores';
 }
 
 function playerStatus(s, p) {
@@ -601,8 +645,6 @@ function drawInvite(code) {
   $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 12, scalable: true });
 }
 
-function showRules(on) { $('rules').hidden = !on; $('rulesLink').setAttribute('aria-expanded', on); }
-
 function render() {
   const s = state;
   if (!s) return;
@@ -616,8 +658,7 @@ function render() {
   $('undo').hidden = !host || editing || !s.canUndo;
   $('bar').hidden = false;
   $('title').textContent = editing ? 'Players' : lobby ? 'New game' : s.phase === 'over' ? 'Final scores' : `Round ${s.round} of ${s.rounds}`;
-  $('rulesLink').hidden = $('leave').hidden = editing;
-  if (editing) showRules(false);
+  $('leave').hidden = editing;
   $('gameCode').hidden = lobby || editing;
   $('gameCode').lastElementChild.textContent = s.code;
   if (lobby) {
@@ -661,13 +702,18 @@ $('reconnect').onclick = () => {
 $('openHistory').onclick = () => { drawHistory(); $('home').hidden = true; $('history').hidden = false; scrollTo(0, 0); };
 $('closeHistory').onclick = () => home();
 $('resume').onclick = () => hostGame(savedGame());
-$('share').onclick = async () => {
-  const url = inviteUrl(seat.code);
+async function shareInvite() {
+  const url = seat ? inviteUrl(seat.code) : location.origin + location.pathname;
+  const text = ['Join our Bank Dice Game!', '1. Get on the same Wi-Fi as the host.', '2. Open the link below.',
+    seat ? `3. Type your name and tap Join game. The code is ${seat.code}.` : '3. Type your name and the 4-letter code from the host, then tap Join game.',
+    '4. If your phone asks about local network access, tap Allow.',
+    '5. From the third roll on, tap Bank to take the pot before someone rolls a 7.'].join('\n');
   try {
-    if (navigator.share) await navigator.share({ title: 'Bank', text: 'Join my game of Bank', url });
-    else { await navigator.clipboard.writeText(url); showError('Link copied.'); }
-  } catch (e) { if (e.name !== 'AbortError') showError('Send people this link: ' + url); }
-};
+    if (navigator.share) await navigator.share({ title: 'Bank Dice Game', text, url });
+    else { await navigator.clipboard.writeText(text + '\n' + url); $('help').close(); showError('Joining steps copied. Paste them in a message.'); }
+  } catch (e) { if (e.name !== 'AbortError') { $('help').close(); showError('Send people this link: ' + url); } }
+}
+$('share').onclick = $('shareSteps').onclick = shareInvite;
 $('start').onclick = () => act('start');
 $('bank').onclick = () => act('bank', { n: state.rolls, round: state.round });
 $('pad').onclick = e => {
@@ -676,6 +722,7 @@ $('pad').onclick = e => {
 };
 $('next').onclick = () => act('next');
 $('again').onclick = () => act('again');
+$('save').onclick = () => { remember(state, room, true); render(); if (!isKept(state.gameId)) showError("This browser wouldn't save it. Private browsing can block saving."); };
 $('undo').onclick = () => act('undo');
 $('addForm').onsubmit = e => {
   e.preventDefault();
@@ -701,10 +748,8 @@ $('players').onclick = e => {
   removing = id; render();
   removeTimer = setTimeout(() => { removing = null; render(); }, 3000);
 };
-$('rulesLink').onclick = () => {
-  showRules($('rules').hidden);
-  if (!$('rules').hidden) $('rules').scrollIntoView({ block: 'nearest' });
-};
+for (const b of document.querySelectorAll('.openHelp')) b.onclick = () => { $('help').showModal(); $('help').scrollTop = 0; };
+$('closeHelp').onclick = () => $('help').close();
 let leaveTap = 0;
 $('leave').onclick = () => {
   // The host leaving pauses the game for everyone, so ask for a second tap.
