@@ -10,7 +10,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;min-height:100dvh;background:var(--red);color:#fff;font:17px/1.45 ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-main{max-width:460px;margin:auto;padding:16px 16px 32px}
+main{max-width:460px;margin:auto;padding:10px 12px 24px}
 h1{font-size:64px;line-height:1;margin:24px 0 8px;font-weight:900}
 h2{font-size:18px;margin:24px 0 8px}
 p{margin:0 0 12px}
@@ -25,36 +25,51 @@ button:disabled{background:var(--deep);color:var(--soft);cursor:default}
 .row{display:flex;gap:10px}
 .box{background:var(--deep);border-radius:20px;padding:16px;margin-top:16px}
 .top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+#invite{display:flex;gap:14px;align-items:center;margin:0 0 10px;padding:12px}
+#invite p{margin:0;font-size:15px}
 #addr{overflow-wrap:anywhere;color:var(--gold)}
-#qr svg{display:block;width:200px;height:200px;margin:0 auto 12px;border-radius:12px;background:#fff}
-#padTitle{margin:14px 0 8px;font-weight:700;text-align:center}
+#qr{flex:none}
+#qr svg{display:block;width:150px;height:150px;border-radius:12px;background:#fff}
+#code{font-size:40px;font-weight:900;letter-spacing:.06em;line-height:1.2}
+.stats{display:grid;grid-template-columns:1fr 1.7fr 1fr;align-items:end;text-align:center;margin-top:4px}
+.stats span{display:block;font-size:14px;color:var(--soft)}
+.stats b{display:block;font-size:26px;line-height:1.2;font-weight:900;font-variant-numeric:tabular-nums}
+.stats #pot{font-size:60px;line-height:1}
+#last{color:var(--gold)}
+#last.pop{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4)}}
+#news{text-align:center;min-height:25px;margin:4px 0 6px;font-weight:600}
+#bank{font-size:26px;min-height:64px;border-radius:18px}
+#padTitle{margin:6px 0 4px;font-size:15px;text-align:center}
+#pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#pad button{font-size:19px;min-height:46px;padding:0;border-radius:12px}
+#pad .wide{grid-column:span 3}
 #pad .seven{background:var(--ink);color:#fff}
-#code{font-size:56px;font-weight:900;letter-spacing:.1em;line-height:1.1;text-align:center}
-#dice{display:flex;justify-content:center;min-height:72px;margin:12px 0 0;color:var(--gold)}
-.word{font-size:54px;font-weight:900;align-self:center}
-.pop .word{animation:pop .35s ease-out}
-@keyframes pop{from{transform:scale(.6)}}
-#pot{font-size:84px;font-weight:900;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
-#news{text-align:center;min-height:50px;margin:4px 0 12px}
-#bank{font-size:30px;min-height:92px;border-radius:22px;margin-bottom:10px}
-#proxy button{margin-bottom:8px}
+.listHead{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 6px}
+.listHead h2{margin:0}
+ol{list-style:none;margin:0;padding:0}
+#players{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.p{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 10px;border-radius:12px;background:var(--deep)}
+.p.me{box-shadow:inset 0 0 0 2px #fff}
+.p.banked{background:var(--gold);color:var(--ink)}
+.p.busted{color:var(--soft)}
+.p .who{flex:1}
+.p .n{display:block;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p small{display:block;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p b{font-size:20px;font-variant-numeric:tabular-nums}
+.p .proxy{width:auto;min-height:44px;padding:0 10px;border-radius:10px;flex:none;margin-right:-4px}
+.many .p{min-height:44px;padding-block:2px}
+.many .p .n,.many .p small{line-height:1.15}
+#players.edit{grid-template-columns:1fr}
+.x{width:44px;min-height:44px;flex:none;background:none;color:#fff;padding:0}
+.sure{width:auto;text-decoration:underline}
+.move{font-size:22px}
+.move:disabled{background:none;opacity:.3}
+.links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:4px}
+.links .link{padding:0}
+@media(max-height:600px){.stats #pot{font-size:48px}#bank{min-height:54px}#pad button{min-height:42px}.p{min-height:44px;padding-block:2px}}
 #addForm{margin-top:12px}
 #addForm button{width:96px;flex:none}
-#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#pad button{font-size:20px}
-#pad .wide{grid-column:span 2}
-.mine{display:flex;justify-content:space-between;align-items:baseline;background:#fff;color:var(--ink);border-radius:20px;padding:12px 16px;margin-top:16px}
-.mine b{font-size:36px;line-height:1.1;font-variant-numeric:tabular-nums}
-ol{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--red)}
-li:first-child{border:0}
-li .n{flex:1;overflow-wrap:anywhere}
-li small{display:block;color:var(--soft);font-size:14px}
-li b{font-variant-numeric:tabular-nums}
-li .sure{width:auto!important;text-decoration:underline}
-li .move{font-size:22px}
-li .move:disabled{background:none;opacity:.3}
-li .x{width:44px;min-height:44px;background:none;color:#fff;padding:0}
 #err{position:fixed;left:16px;right:16px;bottom:16px;max-width:428px;margin:auto;background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;font-weight:700;box-shadow:0 4px 20px #0006}
 #offline{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--gold);color:var(--ink);font-weight:700;padding:8px 16px}
 #offline button{width:auto;min-height:44px;flex:none}
@@ -89,47 +104,49 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:p
   </section>
 
   <section id="lobby" hidden>
-    <div class="box">
-      <p>To join, scan this or go to <b id="addr"></b></p>
+    <div id="invite" class="box">
       <div id="qr"></div>
-      <div id="code"></div>
+      <div><p>To join, scan this or go to <b id="addr"></b></p><div id="code"></div></div>
     </div>
-    <button id="share" style="margin-top:12px">Share invite link</button>
-    <button id="start" class="gold" style="margin-top:12px">Start game</button>
-    <p id="lobbyWait" style="margin-top:16px">Waiting for the host to start.</p>
+    <div class="row"><button id="share">Share link</button><button id="start" class="gold">Start game</button></div>
+    <p id="lobbyWait" style="margin-top:12px">Waiting for the host to start.</p>
   </section>
 
   <section id="game" hidden>
     <div class="top"><span id="round"></span><span id="gameCode"></span></div>
-    <div id="dice"></div>
-    <div id="pot"></div>
+    <div class="stats">
+      <div><span>Last roll</span><b id="last"></b></div>
+      <div><span>Pot</span><b id="pot"></b></div>
+      <div><span>Your score</span><b id="mine"></b></div>
+    </div>
     <div id="news" role="status"></div>
     <button id="bank" class="gold">Bank</button>
-    <div id="proxy"></div>
-    <p id="padTitle"></p>
-    <div id="pad"></div>
     <button id="next" class="gold">Next round</button>
     <button id="again" class="gold">Play again</button>
-    <button id="undo" class="link">Undo last roll</button>
-    <div class="mine"><span>Your score</span><b id="mine"></b></div>
+    <p id="padTitle"></p>
+    <div id="pad"></div>
   </section>
 
   <section id="table" hidden>
-    <h2 id="listTitle">Players</h2>
-    <div class="box" style="margin-top:0"><ol id="players"></ol></div>
-    <button id="order" class="link" hidden></button>
+    <div class="listHead"><h2 id="listTitle">Players</h2><span id="tally"></span></div>
+    <ol id="players"></ol>
     <p id="orderHint" style="margin-top:10px" hidden>Use the arrows to match where people are sitting. The top player rolls first.</p>
     <form id="addForm" hidden>
       <label for="addName">Add someone without a phone</label>
       <div class="row"><input id="addName" maxlength="16" autocomplete="off" placeholder="Their name"><button>Add</button></div>
       <p style="margin-top:8px">You'll bank for them from this phone.</p>
     </form>
-    <details><summary>Rules</summary>
+    <button id="done" class="gold" hidden>Done</button>
+    <div class="links">
+      <button id="undo" class="link">Undo last roll</button>
+      <button id="edit" class="link">Add or reorder players</button>
+      <button id="leave" class="link">Leave</button>
+    </div>
+    <details id="rules"><summary>Rules</summary>
       <p>Rolls 1 to 3 are safe. A 7 adds 70 and anything else adds its total.</p>
       <p>From roll 4, a 7 ends the round and anyone who hasn't banked gets nothing. Doubles double the pot. Anything else adds its total.</p>
       <p>Bank any time after the third roll to take the whole pot. You then sit out until the next round. Most points at the end wins.</p>
     </details>
-    <button id="leave" class="link">Leave this screen</button>
   </section>
 </main>
 <div id="err" role="alert" hidden></div>
@@ -145,7 +162,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem(k); } catch {} },
 };
-let seat = null, state = null, room = null, waitUntil = 0, waitTimer, errTimer, shownRoll = '', removing = null, removeTimer, ordering = false;
+let seat = null, state = null, room = null, waitUntil = 0, waitTimer, errTimer, shownRoll = '', removing = null, removeTimer, editing = false;
 
 function showError(msg) {
   $('err').textContent = msg; $('err').hidden = false;
@@ -339,7 +356,7 @@ function show(next) { state = next; waitUntil = Date.now() + state.wait; render(
 
 function home(code) {
   disconnect();
-  seat = null; state = null; room = null; shownRoll = ''; status('');
+  seat = null; state = null; room = null; shownRoll = ''; editing = false; status('');
   for (const id of ['lobby', 'game', 'table']) $(id).hidden = true;
   $('home').hidden = false;
   $('resume').hidden = !savedGame();
@@ -366,31 +383,28 @@ function el(tag, text, cls) {
   return e;
 }
 
-function drawDice(last) {
+function drawLast(last) {
   const key = last ? state.round + '/' + last.n : 'none' + state.round;
   if (key === shownRoll) return;
   shownRoll = key;
-  const box = $('dice');
-  box.replaceChildren();
-  if (last) box.append(el('div', last.sum ?? 'Doubles', 'word'));
+  const box = $('last');
+  box.textContent = last ? last.sum ?? 'Dbl' : '–';
   box.classList.remove('pop');
   if (last) { void box.offsetWidth; box.classList.add('pop'); }
 }
 
+// Kept to one line so the buttons below never shift under someone's thumb.
 function news(s, me, roller) {
   if (s.phase === 'over') {
     const top = Math.max(...s.players.map(p => p.score));
     const names = s.players.filter(p => p.score === top).map(p => p.name);
-    return `${names.join(' and ')} ${names.length > 1 ? 'tie' : 'wins'} with ${top.toLocaleString()} points!`;
+    return `${names.join(' and ')} ${names.length > 1 ? 'tie' : 'wins'} with ${top.toLocaleString()}!`;
   }
-  if (s.phase === 'roundEnd') {
-    const mine = me.gained ? `You banked ${me.gained.toLocaleString()}.` : 'You got nothing this round.';
-    return (s.last?.effect === 'bust' ? `Seven! ${s.last.lost.toLocaleString()} points gone. ` : 'Everyone banked. ') + mine;
-  }
-  const roll = !s.last ? 'New round.' : s.last.effect === 'doubled' ? 'Doubles! The pot doubled.' : s.last.effect + ' to the pot.';
-  const mine = me.gained != null ? `You banked ${me.gained.toLocaleString()}.` : me.out ? "You're in from the next round."
-    : roller.id === me.id ? 'Your turn to roll the dice.' : `${roller.name} rolls next.`;
-  return `${roll} ${mine}`;
+  const banked = me.gained ? ` You banked ${me.gained.toLocaleString()}.` : '';
+  if (s.phase === 'roundEnd')
+    return (s.last?.effect === 'bust' ? `Seven! ${s.last.lost.toLocaleString()} gone.` : 'Everyone banked.') + (banked || ' You got nothing.');
+  const roll = !s.last ? '' : s.last.effect === 'doubled' ? 'Doubles! ' : s.last.effect + '. ';
+  return roll + (roller.id === me.id ? 'Your turn to roll.' : `${roller.name} rolls next.`);
 }
 
 function drawControls(s, me, roller) {
@@ -401,12 +415,6 @@ function drawControls(s, me, roller) {
   $('bank').disabled = me.out || s.rolls < 3 || (!room && !link);
   $('bank').textContent = me.out ? (me.gained != null ? `Banked ${me.gained.toLocaleString()}` : 'Sitting out')
     : s.rolls < 3 ? `Bank opens in ${3 - s.rolls}` : `Bank ${s.pot.toLocaleString()}`;
-  const proxies = host && playing && s.rolls >= 3 ? s.players.filter(p => (p.noPhone || !p.online) && p.id !== s.me && !p.out) : [];
-  $('proxy').replaceChildren(...proxies.map(p => {
-    const b = el('button', `Bank ${s.pot.toLocaleString()} for ${p.name}`);
-    b.dataset.id = p.id;
-    return b;
-  }));
   $('pad').hidden = $('padTitle').hidden = !canRoll;
   $('padTitle').textContent = waiting ? 'Last chance to bank…' : 'Host: tap what the dice show';
   if (!$('pad').hidden) {
@@ -425,44 +433,69 @@ function drawControls(s, me, roller) {
   if (waiting) waitTimer = setTimeout(render, waitUntil - Date.now() + 20);
   $('next').hidden = !(host && s.phase === 'roundEnd');
   $('again').hidden = !(host && s.phase === 'over');
-  $('undo').hidden = !(host && s.canUndo);
+}
+
+function playerStatus(s, p) {
+  const notes = [];
+  if (s.phase === 'playing') {
+    if (p.gained != null) notes.push(`Banked ${p.gained.toLocaleString()}`);
+    else if (p.out) notes.push('In next round');
+    else if (p.id === s.turn) notes.push('Rolls next');
+    else if (p.online) notes.push('Still in');
+  } else if (s.phase === 'roundEnd') {
+    if (p.gained != null) notes.push(p.gained ? `Banked ${p.gained.toLocaleString()}` : 'Got nothing');
+  } else if (s.phase === 'lobby') {
+    if (p.id === s.host) notes.push('Host');
+    if (p.noPhone) notes.push('No phone');
+  }
+  if (!p.online) notes.push('Offline');
+  return notes.join(', ');
 }
 
 function drawPlayers(s) {
-  const host = s.host === s.me, lobby = s.phase === 'lobby';
-  if (!host || lobby || s.phase === 'over') ordering = false;
-  const arrows = host && (lobby || ordering) && s.players.length > 1;
-  $('order').hidden = !host || lobby || s.phase === 'over';
-  $('order').textContent = ordering ? 'Done, show scores' : 'Change rolling order';
-  $('orderHint').hidden = !(host && lobby && arrows);
-  const list = lobby || ordering ? s.players : [...s.players].sort((a, b) => b.score - a.score);
-  $('listTitle').textContent = s.phase === 'lobby' ? `Players (${s.players.length})` : ordering ? 'Rolling order' : 'Scores';
+  const host = s.host === s.me, lobby = s.phase === 'lobby', playing = s.phase === 'playing', over = s.phase === 'over';
+  if (!host || over) editing = false;
+  const top = Math.max(...s.players.map(p => p.score));
+  // Seats stay put during a round so nobody taps the wrong person. Between rounds, highest score first.
+  const list = lobby || playing || editing ? s.players : [...s.players].sort((a, b) => b.score - a.score);
+  $('listTitle').textContent = editing ? 'Rolling order' : lobby ? `Players (${s.players.length})` : 'Scores';
+  const inRound = s.players.filter(p => p.gained != null || !p.out);
+  $('tally').textContent = playing && !editing ? `${inRound.filter(p => p.gained != null).length} of ${inRound.length} banked` : '';
+  $('players').className = editing ? 'edit' : list.length > 8 ? 'many' : '';
   $('players').replaceChildren(...list.map((p, i) => {
-    const li = el('li'), name = el('span', p.name + (p.id === s.me ? ' (you)' : ''), 'n');
-    const notes = [];
-    if (p.id === s.host) notes.push('host');
-    if (p.noPhone) notes.push('no phone');
-    if (!p.online) notes.push('offline');
-    if (p.id === s.turn) notes.push('rolls next');
-    if (p.gained != null) notes.push(p.gained ? `banked ${p.gained.toLocaleString()}` : 'busted');
-    if (notes.length) name.append(el('small', notes.join(', ')));
-    li.append(name);
-    if (s.phase !== 'lobby') li.append(el('b', p.score.toLocaleString()));
-    if (arrows) for (const up of [true, false]) {
-      const b = el('button', up ? '↑' : '↓', 'x move');
-      b.setAttribute('aria-label', `Move ${p.name} ${up ? 'up' : 'down'}`);
-      b.dataset.move = p.id; b.dataset.up = up ? 1 : '';
-      b.disabled = i === (up ? 0 : list.length - 1);
+    const gold = over ? p.score === top : !lobby && p.gained > 0;
+    const li = el('li', null, 'p' + (p.id === s.me ? ' me' : '') + (gold ? ' banked' : '') + (s.phase === 'roundEnd' && p.gained === 0 ? ' busted' : ''));
+    const who = el('div', null, 'who'), proxy = host && playing && !editing && s.rolls >= 3 && !p.out && p.id !== s.me && (p.noPhone || !p.online);
+    who.append(el('span', p.name + (p.id === s.me ? ' (you)' : ''), 'n'));
+    const status = playerStatus(s, p);
+    const line = proxy ? `${p.score.toLocaleString()} pts${p.id === s.turn ? ', next' : ''}` : status;
+    if (line) who.append(el('small', line));
+    li.append(who);
+    if (editing) editButtons(li, s, p, i, list.length);
+    else if (proxy) {
+      const b = el('button', 'Bank', 'proxy');
+      b.setAttribute('aria-label', `Bank ${s.pot.toLocaleString()} for ${p.name}`);
+      b.dataset.bank = p.id;
       li.append(b);
-    }
-    if (!ordering && s.host === s.me && p.id !== s.me && (s.phase === 'lobby' || !p.online || (p.noPhone && s.phase !== 'playing'))) {
-      const x = el('button', removing === p.id ? 'Remove?' : '✕', removing === p.id ? 'x sure' : 'x');
-      x.setAttribute('aria-label', 'Remove ' + p.name);
-      x.dataset.remove = p.id;
-      li.append(x);
-    } else if (host && lobby) li.append(el('span', null, 'x'));
+    } else if (!lobby) li.append(el('b', p.score.toLocaleString()));
     return li;
   }));
+}
+
+function editButtons(li, s, p, i, count) {
+  for (const up of [true, false]) {
+    const b = el('button', up ? '↑' : '↓', 'x move');
+    b.setAttribute('aria-label', `Move ${p.name} ${up ? 'up' : 'down'}`);
+    b.dataset.move = p.id; b.dataset.up = up ? 1 : '';
+    b.disabled = i === (up ? 0 : count - 1);
+    li.append(b);
+  }
+  if (p.id !== s.me && (s.phase === 'lobby' || !p.online || p.noPhone)) {
+    const sure = removing === p.id, x = el('button', sure ? 'Remove?' : '✕', sure ? 'x sure' : 'x');
+    x.setAttribute('aria-label', 'Remove ' + p.name);
+    x.dataset.remove = p.id;
+    li.append(x);
+  } else li.append(el('span', null, 'x'));
 }
 
 let invited = '';
@@ -481,21 +514,23 @@ function render() {
   if (!s) return;
   const me = s.players.find(p => p.id === s.me), roller = s.players.find(p => p.id === s.turn);
   const host = s.host === s.me, lobby = s.phase === 'lobby';
-  $('home').hidden = true; $('table').hidden = false;
-  $('lobby').hidden = !lobby; $('game').hidden = lobby;
   drawPlayers(s);
-  $('addForm').hidden = !host || s.phase === 'over';
+  $('home').hidden = true; $('table').hidden = false;
+  $('lobby').hidden = !lobby || editing; $('game').hidden = lobby || editing;
+  $('addForm').hidden = $('orderHint').hidden = $('done').hidden = !editing;
+  $('edit').hidden = !host || editing || s.phase === 'over';
+  $('undo').hidden = !host || editing || !s.canUndo;
+  $('rules').hidden = $('leave').hidden = editing;
   if (lobby) {
     $('code').textContent = s.code;
     drawInvite(s.code);
     $('start').hidden = !host; $('lobbyWait').hidden = host;
     $('start').disabled = s.players.length < 2;
-    $('start').textContent = s.players.length < 2 ? 'Waiting for players' : 'Start game';
     return;
   }
   $('round').textContent = `Round ${s.round} of ${s.rounds}`;
   $('gameCode').textContent = 'Code ' + s.code;
-  drawDice(s.last);
+  drawLast(s.last);
   $('pot').textContent = s.pot.toLocaleString();
   const text = news(s, me, roller);
   if ($('news').textContent !== text) $('news').textContent = text;
@@ -542,18 +577,16 @@ $('pad').onclick = e => {
 $('next').onclick = () => act('next');
 $('again').onclick = () => act('again');
 $('undo').onclick = () => act('undo');
-$('proxy').onclick = e => {
-  const id = e.target.dataset.id;
-  if (id) act('bank', { id, n: state.rolls, round: state.round });
-};
 $('addForm').onsubmit = e => {
   e.preventDefault();
   if (!$('addName').value.trim()) return showError('Enter their name first.');
   if (act('add', { name: $('addName').value })) $('addName').value = '';
 };
-$('order').onclick = () => { ordering = !ordering; render(); };
+$('edit').onclick = () => { editing = true; render(); scrollTo(0, 0); };
+$('done').onclick = () => { editing = false; render(); scrollTo(0, 0); };
 $('players').onclick = e => {
-  const { move, up } = e.target.dataset;
+  const { move, up, bank } = e.target.dataset;
+  if (bank) { act('bank', { id: bank, n: state.rolls, round: state.round }); return; }
   if (move) {
     act('move', { id: move, up: !!up });
     // The list was redrawn, so keep keyboard focus on the same arrow.
