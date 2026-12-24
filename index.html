@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#a8142a">
 <title>Bank dice game</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bank">
 <style>
 :root{--red:#a8142a;--deep:#7d0b1d;--gold:#ffd23f;--ink:#2b0409;--soft:#ffd9de}
 *{box-sizing:border-box;min-width:0}
@@ -25,10 +30,10 @@ button:disabled{background:var(--deep);color:var(--soft);cursor:default}
 .link{background:none;color:#fff;text-decoration:underline;min-height:44px;width:auto;font-weight:600}
 .row{display:flex;gap:10px}
 .box{background:var(--deep);border-radius:20px;padding:16px;margin-top:16px}
-#bar{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;margin-bottom:4px}
-#bar h1{grid-column:2;font-size:18px;line-height:1.2;margin:0;text-align:center;font-weight:800}
-#bar button{min-height:44px;border-radius:12px;padding:0}
-#leave{width:44px;background:none;color:#fff;font-size:24px}
+#bar,#historyBar{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;margin-bottom:4px}
+#bar h1,#historyBar h1{grid-column:2;font-size:18px;line-height:1.2;margin:0;text-align:center;font-weight:800}
+#bar button,#historyBar button{min-height:44px;border-radius:12px;padding:0}
+#leave,#closeHistory{width:44px;background:none;color:#fff;font-size:24px}
 #undo{grid-column:3;font-size:16px}
 #gameCode{text-align:center;margin:auto 0 0;color:var(--soft)}
 #gameCode b{color:#fff;letter-spacing:.08em}
@@ -77,6 +82,12 @@ ol{list-style:none;margin:0;padding:0}
 @media(max-height:600px){.stats #pot{font-size:48px}#bank{min-height:54px}#pad button{min-height:42px}.p{min-height:44px;padding-block:2px}}
 #addForm{margin-top:12px}
 #addForm button{width:96px;flex:none}
+.past{background:var(--deep);border-radius:12px;margin-top:8px}
+.past summary{min-height:56px;padding:8px 14px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;font-weight:700}
+.past summary small{font-weight:400;color:var(--soft);font-size:14px}
+.past>div{padding:0 14px 12px}
+.past li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--red)}
+.past .row{margin-top:10px}
 #err{position:fixed;left:16px;right:16px;bottom:16px;max-width:428px;margin:auto;background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;font-weight:700;box-shadow:0 4px 20px #0006}
 #offline{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--gold);color:var(--ink);font-weight:700;padding:8px 16px}
 #offline button{width:auto;min-height:44px;flex:none}
@@ -107,6 +118,13 @@ ol{list-style:none;margin:0;padding:0}
       <p style="margin:12px 0 0">You'll be the host: you enter each dice roll, and you can play too. The game runs on this phone, so keep this page open.</p>
       <button style="margin-top:16px">Create game</button>
     </form>
+    <button id="openHistory" class="link" hidden>Past games</button>
+  </section>
+
+  <section id="history" hidden>
+    <div id="historyBar"><button id="closeHistory" aria-label="Close past games">✕</button><h1>Past games</h1></div>
+    <div id="pastList"></div>
+    <p style="margin-top:14px;color:var(--soft)">Saved only on this phone, in this browser. The last 30 games are kept.</p>
   </section>
 
   <header id="bar" hidden>
@@ -274,7 +292,7 @@ function dropGuest(conn) {
 
 // Save the game on this phone, then send everyone the new state.
 function update() {
-  store.set('bank-host', { saved: Date.now(), room });
+  remember(Bank.view(room, room.players.find(p => p.id === room.host)), room);
   for (const [conn, guest] of guests) {
     const player = room.players.find(p => p.token === guest.token);
     if (player) tell(conn, { type: 'state', state: Bank.view(room, player) });
@@ -334,7 +352,7 @@ function fromHost(msg) {
     store.set('bank-' + seat.code, seat.token);
     store.set('bank-last', { saved: Date.now(), code: seat.code, name: msg.name });
     history.replaceState(null, '', '#' + seat.code);
-  } else if (msg.type === 'state') { status(''); show(msg.state); }
+  } else if (msg.type === 'state') { status(''); remember(msg.state); show(msg.state); }
   else if (msg.type === 'error') {
     if (!seat) home(joining.code);
     showError(msg.text);
@@ -368,9 +386,12 @@ function show(next) { state = next; waitUntil = Date.now() + state.wait; render(
 function home(code) {
   disconnect();
   seat = null; state = null; room = null; shownRoll = ''; editing = false; status('');
-  for (const id of ['bar', 'lobby', 'game', 'table']) $(id).hidden = true;
+  for (const id of ['bar', 'lobby', 'game', 'table', 'history']) $(id).hidden = true;
   $('home').hidden = false;
-  $('resume').hidden = !savedGame();
+  const unfinished = savedGame();
+  $('resume').hidden = !unfinished;
+  if (unfinished) $('resume').textContent = unfinished.round ? `Resume your game (round ${unfinished.round})` : 'Resume your game';
+  $('openHistory').hidden = !pastGames().some(g => g.phase !== 'lobby');
   const last = lastSeat();
   $('rejoin').hidden = !last;
   if (last) $('rejoin').textContent = `Rejoin as ${last.name}`;
@@ -382,9 +403,69 @@ function lastSeat() {
   return token && Date.now() - last.saved < 24 * 3600 * 1000 ? { code: last.code, name: last.name, token } : null;
 }
 
-function savedGame() {
-  const s = store.get('bank-host');
-  return s && s.room && Date.now() - s.saved < 24 * 3600 * 1000 ? s.room : null;
+// ---- Past games, saved on this phone. The host's copy includes everything needed to resume. ----
+const KEEP = 30;
+const pastGames = () => { const g = store.get('bank-games'); return Array.isArray(g) ? g : []; };
+
+function remember(view, fullGame) {
+  if (!view.gameId || (view.phase === 'lobby' && !fullGame)) return;
+  const entry = {
+    id: view.gameId, saved: Date.now(), code: view.code, phase: view.phase, round: view.round, rounds: view.rounds,
+    players: view.players.map(p => ({ name: p.name, score: p.score, me: p.id === view.me })), room: fullGame,
+  };
+  // Keep only the current lobby, so games that never started don't push out real ones.
+  const others = pastGames().filter(g => g.id !== entry.id && g.phase !== 'lobby');
+  store.set('bank-games', [entry, ...others].slice(0, KEEP));
+}
+
+// The host's most recent unfinished game, or the one with this code.
+function savedGame(code) {
+  const games = pastGames().filter(g => g.room);
+  if (code) return games.find(g => g.code === code)?.room;
+  return games.find(g => g.phase !== 'over' && Date.now() - g.saved < 24 * 3600 * 1000)?.room;
+}
+
+function moveOldSave() {
+  const old = store.get('bank-host');
+  if (!old?.room) return;
+  const game = old.room;
+  game.gameId = game.gameId || game.peerToken;
+  remember(Bank.view(game, game.players.find(p => p.id === game.host)), game);
+  store.del('bank-host');
+}
+
+function drawHistory() {
+  const games = pastGames().filter(g => g.phase !== 'lobby');
+  $('pastList').replaceChildren(...games.map(g => {
+    const over = g.phase === 'over', ranked = [...g.players].sort((a, b) => b.score - a.score);
+    const winners = ranked.filter(p => p.score === ranked[0].score).map(p => p.name);
+    const box = el('details', null, 'past'), head = el('summary', over ? `${winners.join(' and ')} ${winners.length > 1 ? 'tied' : 'won'}` : `Stopped in round ${g.round} of ${g.rounds}`);
+    const when = new Date(g.saved).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    head.append(el('small', `${when}, ${g.players.length} players${g.room ? ', you hosted' : ''}`));
+    const body = el('div'), scores = el('ol'), buttons = el('div', null, 'row');
+    for (const p of ranked) {
+      const li = el('li');
+      li.append(el('span', p.name + (p.me ? ' (you)' : '')), el('b', p.score.toLocaleString()));
+      scores.append(li);
+    }
+    const token = store.get('bank-' + g.code);
+    if (!over && (g.room || token)) {
+      const go = el('button', g.room ? 'Resume' : 'Rejoin', 'gold');
+      go.onclick = () => { $('history').hidden = true; g.room ? hostGame(g.room) : joinGame(g.code, { type: 'resume', token }); if (!g.room) $('home').hidden = false; };
+      buttons.append(go);
+    }
+    const del = el('button', 'Delete');
+    let sure = false;
+    del.onclick = () => {
+      if (!sure) { sure = true; del.textContent = 'Tap again to delete'; setTimeout(() => { sure = false; del.textContent = 'Delete'; }, 3000); return; }
+      store.set('bank-games', pastGames().filter(x => x.id !== g.id));
+      drawHistory();
+    };
+    buttons.append(del);
+    body.append(scores, buttons); box.append(head, body);
+    return box;
+  }));
+  if (!games.length) $('pastList').append(el('p', 'No past games on this phone.'));
 }
 
 function el(tag, text, cls) {
@@ -528,7 +609,7 @@ function render() {
   const me = s.players.find(p => p.id === s.me), roller = s.players.find(p => p.id === s.turn);
   const host = s.host === s.me, lobby = s.phase === 'lobby';
   drawPlayers(s);
-  $('home').hidden = true; $('table').hidden = false;
+  $('home').hidden = $('history').hidden = true; $('table').hidden = false;
   $('lobby').hidden = !lobby || editing; $('game').hidden = lobby || editing;
   $('addForm').hidden = $('orderHint').hidden = $('done').hidden = !editing;
   $('edit').hidden = !host || editing || s.phase === 'over';
@@ -569,6 +650,7 @@ $('createForm').onsubmit = e => {
   e.preventDefault();
   const name = myName();
   if (!name) return showError('Enter your name first.');
+  navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear saved games
   hostGame(Bank.create(name, Number($('rounds').value)));
 };
 $('rejoin').onclick = () => { const last = lastSeat(); if (last) joinGame(last.code, { type: 'resume', token: last.token }); };
@@ -576,6 +658,8 @@ $('reconnect').onclick = () => {
   if (room) openHostPeer();
   else if (joining) { status('Connecting…'); dial(); }
 };
+$('openHistory').onclick = () => { drawHistory(); $('home').hidden = true; $('history').hidden = false; scrollTo(0, 0); };
+$('closeHistory').onclick = () => home();
 $('resume').onclick = () => hostGame(savedGame());
 $('share').onclick = async () => {
   const url = inviteUrl(seat.code);
@@ -644,15 +728,16 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function open() {
-  const code = location.hash.slice(1).toUpperCase(), saved = savedGame();
+  const code = location.hash.slice(1).toUpperCase(), saved = savedGame(code);
   if (seat && seat.code === code) return;
   if (!/^[A-Z]{4}$/.test(code)) return home();
   const token = store.get('bank-' + code);
-  if (saved && saved.code === code) hostGame(saved);
+  if (saved) hostGame(saved);
   else if (token) { home(code); joinGame(code, { type: 'resume', token }); }
   else home(code);
 }
 $('name').value = store.get('bank-name') || '';
+moveOldSave();
 addEventListener('hashchange', open);
 open();
 }

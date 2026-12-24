@@ -32,7 +32,7 @@ function create(name, rounds) {
   const code = Array.from(crypto.getRandomValues(new Uint32Array(4)), n => LETTERS[n % LETTERS.length]).join('');
   const room = {
     code, phase: 'lobby', rounds, round: 0, pot: 0, rolls: 0, last: null,
-    turn: 0, rollAt: 0, players: [], host: null, undo: null, peerToken: newId(),
+    turn: 0, rollAt: 0, players: [], host: null, undo: null, peerToken: newId(), gameId: newId(),
   };
   room.host = join(room, name).id;
   return room;
@@ -167,13 +167,13 @@ const actions = {
     need(room.host === me.id, 'Only the host can restart.');
     need(room.phase === 'over', 'The game is still going.');
     for (const p of room.players) { p.score = 0; p.out = false; p.gained = null; }
-    Object.assign(room, { phase: 'lobby', round: 0, pot: 0, rolls: 0, last: null, turn: 0, undo: null });
+    Object.assign(room, { gameId: newId(), phase: 'lobby', round: 0, pot: 0, rolls: 0, last: null, turn: 0, undo: null });
   },
 };
 
 function view(room, me) {
   return {
-    code: room.code, phase: room.phase, round: room.round, rounds: room.rounds,
+    gameId: room.gameId, code: room.code, phase: room.phase, round: room.round, rounds: room.rounds,
     pot: room.pot, rolls: room.rolls, last: room.last, wait: Math.max(0, room.rollAt - Date.now()),
     canUndo: !!room.undo, me: me.id, host: room.host,
     turn: room.phase === 'playing' ? room.players[room.turn].id : null,
