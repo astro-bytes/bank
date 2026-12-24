@@ -38,6 +38,7 @@ input,select{background:#fff;color:var(--ink);padding:0 14px}
 button{background:#fff;color:var(--ink);font-weight:800;padding:10px 14px;cursor:pointer;touch-action:manipulation}
 button:disabled{background:var(--deep);color:var(--soft);cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.tapping button:focus-visible{outline:none}
 .gold{background:var(--gold)}
 .link{background:none;color:#fff;text-decoration:underline;min-height:44px;width:auto;font-weight:600}
 .row{display:flex;gap:10px}
@@ -783,6 +784,11 @@ $('leave').onclick = () => {
   const code = seat.code; 
   history.replaceState(null, '', location.pathname); home(code);
 };
+
+// Outline the selected button only for people using a keyboard, not after a tap.
+const tapping = on => document.documentElement.classList.toggle('tapping', on);
+document.addEventListener('pointerdown', () => tapping(true), true);
+document.addEventListener('keydown', () => tapping(false), true);
 
 let lock = null;
 async function keepAwake() { try { lock = await navigator.wakeLock?.request('screen'); } catch {} }
