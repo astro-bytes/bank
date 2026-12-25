@@ -131,11 +131,11 @@ main:has(#table:not([hidden]))~#err{bottom:84px}
 .past>div{padding:0 14px 12px}
 .past li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--red)}
 .past .row{margin-top:10px}
-#help,#sheet{width:100%;max-width:460px;height:100dvh;max-height:none;margin:0 auto;border:0;padding:10px 16px 28px;background:var(--red);color:#fff;overflow-y:auto}
-#help::backdrop,#sheet::backdrop{background:var(--deep)}
-#help ol,#help ul{margin:0 0 12px;padding-left:24px}
-#help li{margin-bottom:8px}
-#help h2{margin:18px 0 8px;color:var(--gold)}
+#help,#sheet,#rules,#setup{width:100%;max-width:460px;height:100dvh;max-height:none;margin:0 auto;border:0;padding:10px 16px 28px;background:var(--red);color:#fff;overflow-y:auto}
+#help::backdrop,#sheet::backdrop,#rules::backdrop,#setup::backdrop{background:var(--deep)}
+#help ol,#help ul,#rules ul{margin:0 0 12px;padding-left:24px}
+#help li,#rules li{margin-bottom:8px}
+#help h2,#rules h2{margin:18px 0 8px;color:var(--gold)}
 #home{flex:1;display:flex;flex-direction:column}
 #resume,#rejoin{margin-bottom:10px;overflow-wrap:anywhere}
 footer{margin-top:auto;padding-top:20px;text-align:center;font-size:14px;color:var(--soft)}
@@ -169,6 +169,23 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
 .ladder .lead .bars i{background:var(--ink)}
 .ladder .lead .bars .bust{background:#00000047}
 .ladder .lead .bars .todo{background:#0000001a}
+#setupLine{background:var(--deep);border-radius:12px;padding:10px 14px;margin:10px 0 0;font-size:15px}
+#setup h2{margin:16px 0 6px;font-size:17px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:6px}
+.seg button{background:var(--deep);color:#fff;padding:4px;border-radius:12px}
+.seg [aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.stepper{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;margin-top:8px}
+.stepper input{text-align:center;font-weight:900;font-size:22px}
+.stepper button{font-size:24px;padding:0}
+#roundsText{text-align:center;font-size:15px;color:var(--soft);margin:8px 0 0}
+#winner{text-align:center;margin:14px 0}
+#winner h2{margin:0 0 4px;font-size:44px;line-height:1.05;font-weight:900;overflow-wrap:anywhere}
+#winner p{margin:0}
+#news.card{background:var(--deep);border-radius:20px;padding:14px;margin:0 0 8px;font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+#standings{margin-top:8px}
+#next{min-height:56px;font-size:20px;border-radius:18px}
+.over #endButtons{margin-bottom:12px}
+#save{background:var(--deep);color:#fff;font-weight:700}
 </style>
 </head>
 <body>
@@ -190,9 +207,7 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
     </form>
     <form id="createForm" class="box">
       <h2 style="margin-top:0">Or start a new game</h2>
-      <label for="rounds">Rounds</label>
-      <select id="rounds"><option>10</option><option>15</option><option selected>20</option></select>
-      <p style="margin:12px 0 0">You'll be the host: you enter each dice roll, and you can play too. The game runs on this phone, so keep this page open.</p>
+      <p style="margin:0">You'll be the host and pick the setup next. You enter each dice roll, and you can play too. The game runs on this phone, so keep this page open.</p>
       <button style="margin-top:16px">Create game</button>
     </form>
     <div class="links"><button class="link openHelp">How to host and play</button><button id="openHistory" class="link" hidden>Past games</button></div>
@@ -203,7 +218,7 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
       <h2>How it works</h2>
       <ul><li>One person starts a game, and everyone else scans a QR code to join on their own phone. There's no app to install and no account.</li><li>The host enters each roll. Anyone can tap Bank to take the pot, from the third roll on.</li></ul>
       <h2>Bank dice game rules</h2>
-      <ul><li>Rolls 1 to 3 are safe, and a 7 adds 70.</li><li>From roll 4, a 7 ends the round, and anyone who hasn't banked gets nothing.</li><li>From roll 4, doubles double the pot.</li><li>Play 10, 15 or 20 rounds. Most points wins.</li></ul>
+      <ul><li>Rolls 1 to 3 are safe, and a 7 adds 70.</li><li>From roll 4, a 7 ends the round, and anyone who hasn't banked gets nothing.</li><li>From roll 4, doubles double the pot.</li><li>Play 10, 15, 20 or any number of rounds. Most points wins.</li></ul>
       </div>
     </details>
     <footer>
@@ -232,6 +247,8 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
       <div><p>To join, scan this or go to <b id="addr"></b></p><div id="code"></div></div>
     </div>
     <div class="row"><button id="share">Share invite</button><button id="start" class="gold">Start game</button></div>
+    <p id="setupLine"></p>
+    <button id="openSetup" class="link">Change setup</button>
     <p id="lobbyWait" style="margin-top:12px">Waiting for the host to start.</p>
   </section>
 
@@ -241,12 +258,14 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
       <div><span>Pot</span><b id="pot"></b></div>
       <div><span>Your score</span><b id="mine"></b></div>
     </div>
+    <div id="winner"><h2 id="winnerName"></h2><p id="winnerText"></p></div>
     <div id="news" role="status"></div>
     <button id="bank" class="gold">Bank</button>
     <button id="next" class="gold">Next round</button>
     <div id="endButtons" class="row"><button id="again" class="gold">Play again</button><button id="save">Save scores</button></div>
     <p id="padTitle"></p>
     <div id="pad"></div>
+    <ul id="standings" class="ladder"></ul>
   </section>
 
   <section id="table" hidden>
@@ -261,14 +280,15 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
     <button id="done" class="gold" hidden>Done</button>
     <div class="links">
       <button id="edit" class="link">Players</button>
-      <button id="openSheet" class="link" hidden>Score sheet</button>
+      <button id="openSheet" class="link" hidden>Scores</button>
+      <button id="openRules" class="link">Rules</button>
       <button class="link openHelp">Help</button>
     </div>
     <p id="gameCode">Join code <b></b></p>
   </section>
 </main>
 <dialog id="sheet" aria-labelledby="sheetTitle">
-  <div class="bar"><button id="closeSheet" aria-label="Close">✕</button><h1 id="sheetTitle">Score sheet</h1></div>
+  <div class="bar"><button id="closeSheet" aria-label="Close">✕</button><h1 id="sheetTitle">Scores</h1></div>
   <div id="facts" class="facts"></div>
   <ul id="ranks" class="ladder"></ul>
   <p style="margin-top:12px;color:var(--soft)">One bar for each round. Taller means more points, and a flat line means a 7 came first.</p>
@@ -277,7 +297,7 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
   <div class="bar"><button id="closeHelp" aria-label="Close">✕</button><h1 id="helpTitle">How to play</h1></div>
   <h2>If you're hosting</h2>
   <ol>
-    <li>Type your name, pick the number of rounds and tap <b>Create game</b>.</li>
+    <li>Type your name and tap <b>Create game</b>. Tap <b>Change setup</b> to play 10, 15, 20 or any number of rounds.</li>
     <li>Show people the QR code, or share the joining steps below.</li>
     <li>Tap <b>Players</b> to add people without a phone and match the order to your seats.</li>
     <li>Tap <b>Start game</b>. Players take turns rolling two real dice.</li>
@@ -294,13 +314,28 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
     <li>From the third roll on, tap <b>Bank</b> whenever you want to take the pot.</li>
   </ol>
   <button id="shareSteps" class="gold">Share joining steps</button>
-  <h2>Rules</h2>
+  <p>Once you're in a game, tap <b>Rules</b> for a quick guide.</p>
+</dialog>
+<dialog id="rules" aria-labelledby="rulesTitle">
+  <div class="bar"><button id="closeRules" aria-label="Close">✕</button><h1 id="rulesTitle">Rules</h1></div>
+  <h2>Each round</h2>
   <ul>
     <li><b>Rolls 1 to 3</b> are safe. A 7 adds 70, and anything else adds its total.</li>
     <li><b>From roll 4</b>, a 7 ends the round and anyone who hasn't banked gets nothing. Doubles double the pot. Anything else adds its total.</li>
     <li><b>Banking</b> gives you the whole pot, and you sit out until the next round. Bank before the dice are thrown.</li>
-    <li><b>Most points</b> after the last round wins.</li>
   </ul>
+  <h2>Winning</h2>
+  <p id="rulesRounds"></p>
+</dialog>
+<dialog id="setup" aria-labelledby="setupTitle">
+  <div class="bar"><button id="closeSetup" aria-label="Close without saving">✕</button><h1 id="setupTitle">Setup</h1></div>
+  <form id="setupForm">
+    <h2>How many rounds</h2>
+    <div id="roundPick" class="seg"></div>
+    <div id="roundsRow" class="stepper"><button type="button" id="roundsLess" aria-label="One fewer round">−</button><input id="rounds" aria-label="Number of rounds" inputmode="numeric" maxlength="2" autocomplete="off"><button type="button" id="roundsMore" aria-label="One more round">+</button></div>
+    <p id="roundsText"></p>
+    <button class="gold" style="margin-top:14px">Use this setup</button>
+  </form>
 </dialog>
 <div id="err" role="alert" hidden></div>
 
@@ -318,6 +353,7 @@ const store = {
 let seat = null, state = null, room = null, waitUntil = 0, waitTimer, errTimer, shownRoll = '', removing = null, removeTimer, editing = false;
 
 function showError(msg) {
+  (document.querySelector('dialog[open]') || document.body).append($('err')); // an open dialog covers the page
   $('err').textContent = msg; $('err').hidden = false;
   clearTimeout(errTimer); errTimer = setTimeout(() => $('err').hidden = true, 3500);
 }
@@ -672,9 +708,13 @@ function playerStatus(s, p) {
   return notes.join(', ');
 }
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 function drawPlayers(s) {
   const host = s.host === s.me, lobby = s.phase === 'lobby', playing = s.phase === 'playing', over = s.phase === 'over';
   if (!host || over) editing = false;
+  // Between rounds the ranked cards show everyone, unless there are too many to fit.
+  const ranked = !lobby && !playing && !editing && s.players.length <= 10;
+  $('players').hidden = $('listTitle').parentElement.hidden = ranked; $('standings').hidden = !ranked; if (ranked) drawStandings(s);
   const top = Math.max(...s.players.map(p => p.score));
   // Seats stay put during a round so nobody taps the wrong person. Between rounds, highest score first.
   const list = lobby || playing || editing ? s.players : [...s.players].sort((a, b) => b.score - a.score);
@@ -698,6 +738,16 @@ function drawPlayers(s) {
       b.dataset.bank = p.id;
       li.append(b);
     } else if (!lobby) li.append(el('b', p.score.toLocaleString()));
+    return li;
+  }));
+}
+
+function drawStandings(s) {
+  const list = [...s.players].sort((a, b) => b.score - a.score), over = s.phase === 'over';
+  $('standings').replaceChildren(...list.map(p => {
+    const place = list.findIndex(x => x.score === p.score) + 1, li = el('li', null, `${place === 1 && p.score ? 'lead ' : ''}${p.id === s.me ? 'me' : ''}`), top = el('div', null, 'top');
+    const note = [!p.online && 'Offline', !over && p.gained != null && (p.gained ? `+${p.gained.toLocaleString()}` : '0')].filter(Boolean).join(', ');
+    top.append(el('span', place, 'rank'), el('b', p.id === s.me ? 'You' : p.name), el('span', note, 'sub'), el('span', p.score.toLocaleString(), 'pts')); li.append(top);
     return li;
   }));
 }
@@ -777,7 +827,7 @@ function render() {
   $('bar').hidden = false;
   $('title').textContent = editing ? 'Players' : lobby ? 'New game' : s.phase === 'over' ? 'Final scores' : `Round ${s.round} of ${s.rounds}`;
   $('leave').hidden = editing;
-  $('openSheet').hidden = editing || !s.log.length;
+  $('openSheet').hidden = editing || !s.log.length; $('openRules').hidden = editing;
   if ($('sheet').open) { if (s.log.length) drawSheet(); else $('sheet').close(); }
   $('gameCode').hidden = lobby || editing;
   $('gameCode').lastElementChild.textContent = s.code;
@@ -785,9 +835,18 @@ function render() {
   if (lobby) {
     $('code').textContent = s.code;
     drawInvite(s.code);
-    $('start').hidden = !host; $('lobbyWait').hidden = host;
+    $('start').hidden = $('openSetup').hidden = !host; $('lobbyWait').hidden = host;
+    $('setupLine').textContent = `${plural(s.rounds, 'round')}. Most points wins.`;
     $('start').disabled = s.players.length < 2;
     return;
+  }
+  const over = s.phase === 'over', between = s.phase === 'roundEnd';
+  document.querySelector('.stats').hidden = over || between; $('news').hidden = over; $('news').className = between ? 'card' : ''; $('winner').hidden = !over;
+  document.body.classList.toggle('over', over);
+  if (over) {
+    const top = Math.max(...s.players.map(p => p.score)), won = s.players.filter(p => p.score === top), names = won.map(p => p.id === s.me ? 'You' : p.name);
+    $('winnerName').textContent = won.length > 3 ? `${won.length} people tied!` : won.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)} tied!` : won[0].id === s.me ? 'You win!' : `${names[0]} wins!`;
+    $('winnerText').textContent = `${top.toLocaleString()} points after ${plural(s.rounds, 'round')}`;
   }
   drawLast(s.last);
   $('pot').textContent = s.pot.toLocaleString();
@@ -813,7 +872,7 @@ $('createForm').onsubmit = e => {
   const name = myName();
   if (!name) return showError('Enter your name first.');
   navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear saved games
-  hostGame(Bank.create(name, Number($('rounds').value)));
+  hostGame(Bank.create(name));
 };
 $('rejoin').onclick = () => { const last = lastSeat(); if (last) joinGame(last.code, { type: 'resume', token: last.token }); };
 $('reconnect').onclick = () => {
@@ -873,6 +932,21 @@ for (const b of document.querySelectorAll('.openHelp')) b.onclick = () => { $('h
 $('closeHelp').onclick = () => $('help').close();
 $('openSheet').onclick = () => { drawSheet(); $('sheet').showModal(); $('sheet').scrollTop = 0; };
 $('closeSheet').onclick = () => $('sheet').close();
+$('openRules').onclick = () => { $('rulesRounds').textContent = `Most points after ${plural(state.rounds, 'round')} wins.`; $('rules').showModal(); $('rules').scrollTop = 0; };
+$('closeRules').onclick = () => $('rules').close();
+// ---- Setup, in the lobby ----
+let own = false;   // typing a number instead of picking 10, 15 or 20
+function drawSetup() {
+  const n = Number($('rounds').value);
+  $('roundPick').replaceChildren(...[10, 15, 20, 'Custom'].map(x => { const b = el('button', x); b.type = 'button'; b.setAttribute('aria-pressed', x === 'Custom' ? own : !own && n === x); b.onclick = () => { own = x === 'Custom'; if (!own) $('rounds').value = x; drawSetup(); }; return b; }));
+  $('roundsRow').hidden = !own;
+  $('roundsText').textContent = n ? `Play ${plural(n, 'round')}. Most points wins.` : 'Type 1 to 99 rounds.';
+}
+$('openSetup').onclick = () => { $('rounds').value = state.rounds; own = ![10, 15, 20].includes(state.rounds); drawSetup(); $('setup').showModal(); $('setup').scrollTop = 0; };
+$('closeSetup').onclick = () => $('setup').close();
+$('rounds').oninput = () => { $('rounds').value = $('rounds').value.replace(/\D/g, ''); drawSetup(); };
+for (const [id, by] of [['roundsLess', -1], ['roundsMore', 1]]) $(id).onclick = () => { $('rounds').value = Math.max(1, Math.min(99, (Number($('rounds').value) || 0) + by)); drawSetup(); };
+$('setupForm').onsubmit = e => { e.preventDefault(); if (act('setup', { rounds: Number($('rounds').value) })) $('setup').close(); };
 let leaveTap = 0;
 $('leave').onclick = () => {
   // The host leaving pauses the game for everyone, so ask for a second tap.

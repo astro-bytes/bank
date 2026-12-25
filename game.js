@@ -28,7 +28,7 @@ function join(room, rawName, noPhone = false) {
   return player;
 }
 
-function create(name, rounds) {
+function create(name, rounds = 20) {
   const code = Array.from(crypto.getRandomValues(new Uint32Array(4)), n => LETTERS[n % LETTERS.length]).join('');
   const room = {
     code, phase: 'lobby', rounds, round: 0, pot: 0, rolls: 0, last: null,
@@ -108,6 +108,12 @@ const actions = {
     }
     need(Number.isInteger(body.sum) && body.sum >= 2 && body.sum <= 12, 'Enter a total from 2 to 12.');
     applyRoll(room, { sum: body.sum, double: body.sum === 2 || body.sum === 12 });
+  },
+  setup(room, me, body) {
+    need(room.host === me.id, 'Only the host can change the setup.');
+    need(room.phase === 'lobby', "The setup can't change once the game starts.");
+    need(Number.isInteger(body.rounds) && body.rounds >= 1 && body.rounds <= 99, 'Type 1 to 99 rounds.');
+    room.rounds = body.rounds;
   },
   add(room, me, body) {
     need(room.host === me.id, 'Only the host can add players.');
