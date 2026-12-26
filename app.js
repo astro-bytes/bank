@@ -54,7 +54,7 @@ function drawControls(s, me, roller) {
   $('bank').textContent = me.out ? (me.gained != null ? `Banked ${me.gained.toLocaleString()}` : 'Sitting out')
     : s.rolls < 3 ? `Bank opens in ${3 - s.rolls}` : `Bank ${s.pot.toLocaleString()}`;
   $('pad').hidden = $('padTitle').hidden = !canRoll;
-  $('padTitle').textContent = waiting ? 'Last chance to bank…' : 'Host: tap what the dice show';
+  $('padTitle').textContent = waiting ? 'Last chance to bank…' : 'Tap the roll';
   if (!$('pad').hidden) {
     const late = s.rolls >= 3;
     if ($('pad').dataset.late !== String(late)) {
