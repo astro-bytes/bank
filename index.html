@@ -25,140 +25,25 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bank">
+<link rel="stylesheet" href="../game-kit/v1/style.css">
 <style>
-:root{--red:#a8142a;--deep:#7d0b1d;--gold:#ffd23f;--ink:#2b0409;--soft:#ffd9de}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;min-height:100dvh;background:var(--red);color:#fff;font:17px/1.45 ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-main{max-width:460px;min-height:100dvh;margin:auto;padding:10px 12px;display:flex;flex-direction:column}
-#table{flex:1;display:flex;flex-direction:column}
+:root{--main:#a8142a;--deep:#7d0b1d;--gold:#ffd23f;--ink:#2b0409;--soft:#ffd9de}
 h1{font-size:64px;line-height:1;margin:24px 0 8px;font-weight:900}
-h2{font-size:18px;margin:24px 0 8px}
-p{margin:0 0 12px}
-label{display:block;font-weight:700;margin:16px 0 6px}
-input,select,button{font:inherit;border:0;border-radius:14px;min-height:52px;width:100%}
-input,select{background:#fff;color:var(--ink);padding:0 14px}
-button{background:#fff;color:var(--ink);font-weight:800;padding:10px 14px;cursor:pointer;touch-action:manipulation}
-button:disabled{background:var(--deep);color:var(--soft);cursor:default}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.tapping button:focus-visible{outline:none}
-.gold{background:var(--gold)}
-/* Extra choices are dark buttons. The ones that open a screen have a plus. */
-.link{background:var(--deep);color:#fff;min-height:48px;padding:0 16px;margin-top:8px;font-weight:700;display:flex;align-items:center;justify-content:center}
-#home .link,#openSetup{justify-content:space-between;text-align:left}
-#home .link::after,#openSetup::after{content:"+";font-size:24px;line-height:1;margin-left:10px}
-.goal .link,.team .link{background:none;width:auto;margin:0 auto;text-decoration:underline}
-.gold:disabled,.go:disabled,#main:disabled{background:none;box-shadow:inset 0 0 0 2px var(--deep)}
-.row{display:flex;gap:10px}
-.box{background:var(--deep);border-radius:20px;padding:16px;margin-top:16px}
-#bar,.bar{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;margin-bottom:4px}
-#bar h1,.bar h1{grid-column:2;font-size:18px;line-height:1.2;margin:0;text-align:center;font-weight:800}
-#bar button,.bar button{min-height:44px;border-radius:12px;padding:0}
-#leave,.bar button{width:44px;background:none;color:#fff;font-size:24px}
-#undo{grid-column:3;font-size:16px}
-#gameCode{text-align:center;margin:auto 0 0;color:var(--soft)}
-#gameCode b{color:#fff;letter-spacing:.08em}
-#invite{display:flex;gap:14px;align-items:center;margin:0 0 10px;padding:12px}
-#invite p{margin:0;font-size:15px}
-#addr{overflow-wrap:anywhere;color:var(--gold)}
-#qr{flex:none}
-#qr svg{display:block;width:150px;height:150px;border-radius:12px;background:#fff}
-#code{font-size:clamp(26px,10vw,40px);font-weight:900;letter-spacing:.04em;line-height:1.2}
-.stats{display:grid;grid-template-columns:1fr 1.7fr 1fr;align-items:end;text-align:center;margin-top:4px}
-.stats span{display:block;font-size:14px;color:var(--soft)}
-.stats b{display:block;font-size:26px;line-height:1.2;font-weight:900;font-variant-numeric:tabular-nums}
 .stats #pot{font-size:60px;line-height:1}
 #last{color:var(--gold)}
 #last.pop{animation:pop .35s ease-out}
 @keyframes pop{from{transform:scale(.4)}}
-#news{text-align:center;min-height:25px;margin:4px 0 6px;font-weight:600}
 #bank{font-size:26px;min-height:64px;border-radius:18px}
 #padTitle{margin:6px 0 4px;font-size:15px;text-align:center}
 #pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 #pad button{font-size:19px;min-height:46px;padding:0;border-radius:12px}
 #pad .wide{grid-column:span 3}
 #pad .seven{background:var(--ink);color:#fff}
-.listHead{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 6px}
-.listHead h2{margin:0}
-#players,.past ol{list-style:none;margin:0;padding:0}
-#players{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-.p{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 10px;border-radius:12px;background:var(--deep)}
-.p.me{box-shadow:inset 0 0 0 2px #fff}
 .p.banked{background:var(--gold);color:var(--ink)}
 .p.busted{color:var(--soft)}
-.p .who{flex:1}
-.p .n{display:block;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
-.p small{display:block;font-size:14px;line-height:1.25}
-.p b{font-size:20px;font-variant-numeric:tabular-nums}
 .p .proxy{width:auto;min-height:44px;padding:0 10px;border-radius:10px;flex:none;margin-right:-4px}
-.many .p{min-height:44px;padding-block:2px}
-.many .p .n,.many .p small{line-height:1.15}
-#players.edit{grid-template-columns:1fr}
-.x{width:44px;min-height:44px;flex:none;background:none;color:#fff;padding:0}
-.sure{width:auto;text-decoration:underline}
-.move{font-size:22px}
-.move:disabled{background:none;opacity:.3}
-.links{display:flex;gap:6px;margin-top:10px}
-.links .link{flex:1 1 auto;width:auto;margin:0;min-height:44px;padding:0 6px;font-size:15px;white-space:nowrap;border-radius:12px}
-#home .links{display:grid;gap:8px}
-#home .links .link{min-height:48px;padding:0 16px;font-size:17px;border-radius:14px}
-/* The game's own menu: a bar fixed to the bottom of the screen, with an icon for each button. */
-#table{padding-bottom:72px}
-#table .links{position:fixed;z-index:1;left:0;right:0;bottom:0;margin:0;gap:0;background:var(--deep);border-top:1px solid #ffffff33;padding:6px max(8px,calc(50vw - 222px)) calc(6px + env(safe-area-inset-bottom))}
-#table .links .link{background:none;flex:1 1 0;flex-direction:column;gap:3px;min-height:54px;padding:4px 2px;font-size:13px;font-weight:600;line-height:1.1;border-radius:10px}
-#table .links .link::before{content:"";width:24px;height:24px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
-#edit{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%229%22 cy=%228%22 r=%223.5%22/%3E%3Cpath d=%22M2.5 20a6.5 6.5 0 0 1 13 0%22/%3E%3Cpath d=%22M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8%22/%3E%3C/svg%3E")}
-#openSheet{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%223%22 width=%2216%22 height=%2218%22 rx=%222.5%22/%3E%3Cpath d=%22M4 9h16M4 15h16M12 9v12%22/%3E%3C/svg%3E")}
-#openRules{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14%22/%3E%3C/svg%3E")}
-.openHelp{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.2 1-1.2 1.8M12 16.8v.1%22/%3E%3C/svg%3E")}
-main:has(#table:not([hidden]))~#err{bottom:84px}
-#home .more{text-decoration:none;border-radius:14px}
-#home .more::after{content:"↗"}
-.about{border-radius:14px;background:var(--deep);margin-top:8px}
-.about summary{min-height:48px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-weight:700;cursor:pointer;list-style:none}
-.about summary::-webkit-details-marker{display:none}
-.about summary::after{content:"+";font-size:24px;line-height:1}
-.about[open] summary::after{content:"−"}
-.about div{padding:2px 16px 16px}
-.about h2{margin:14px 0 4px;color:var(--gold)}
-.about p{margin:0}
-.about ul{margin:0;padding-left:20px}
-.about li{margin-bottom:4px}
 @media(max-height:600px){.stats #pot{font-size:48px}#bank{min-height:54px}#pad button{min-height:42px}.p{min-height:44px;padding-block:2px}}
-#addForm{margin-top:12px}
-#addForm button{width:96px;flex:none}
-.past{background:var(--deep);border-radius:12px;margin-top:8px}
-.past summary{min-height:56px;padding:8px 14px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;font-weight:700}
-.past summary small{font-weight:400;color:var(--soft);font-size:14px}
-.past>div{padding:0 14px 12px}
-.past li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--red)}
-.past .row{margin-top:10px}
-#help,#sheet,#rules,#setup{width:100%;max-width:460px;height:100dvh;max-height:none;margin:0 auto;border:0;padding:10px 16px 28px;background:var(--red);color:#fff;overflow-y:auto}
-#help::backdrop,#sheet::backdrop,#rules::backdrop,#setup::backdrop{background:var(--deep)}
-#help ol,#help ul,#rules ul{margin:0 0 12px;padding-left:24px}
-#help li,#rules li{margin-bottom:8px}
-#help h2,#rules h2{margin:18px 0 8px;color:var(--gold)}
-#home{flex:1;display:flex;flex-direction:column}
-#resume,#rejoin{margin-bottom:10px;overflow-wrap:anywhere}
-footer{margin-top:auto;padding-top:20px;text-align:center;font-size:14px;color:var(--soft)}
-footer p{margin:0}
-footer nav{display:flex;justify-content:center;gap:24px}
-footer a{color:#fff;min-height:44px;display:flex;align-items:center}
-footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;border:2px solid var(--soft);border-radius:14px;text-decoration:none;font-weight:700;font-size:17px}
-#err{position:fixed;left:16px;right:16px;bottom:16px;max-width:428px;margin:auto;background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;font-weight:700;box-shadow:0 4px 20px #0006}
-#offline{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--gold);color:var(--ink);font-weight:700;padding:8px 16px}
-#offline button{width:auto;min-height:44px;flex:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-.ladder{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:7px}
 .ladder li{margin:0;background:var(--deep);border-radius:14px;padding:9px 12px}
-.ladder .top{display:flex;align-items:baseline;gap:8px;line-height:1.2}
-.ladder .top b{flex:1;font-size:18px;overflow-wrap:anywhere}
-.ladder .pts{font-weight:900;font-size:19px}
-.ladder .sub{font-size:14px;color:var(--soft)}
-.ladder .lead{background:var(--gold);color:var(--ink)}.ladder .lead .sub{color:inherit}
-.ladder .me{box-shadow:inset 0 0 0 2px #fff}
-.rank{width:22px;font-weight:900}
-.under{padding-left:30px}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
 .facts div{background:var(--deep);border-radius:14px;padding:9px 12px}
 .facts span{display:block;font-size:14px;color:var(--soft)}
@@ -171,8 +56,7 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
 .ladder .lead .bars i{background:var(--ink)}
 .ladder .lead .bars .bust{background:#00000047}
 .ladder .lead .bars .todo{background:#0000001a}
-#setupLine{background:var(--deep);border-radius:12px;padding:10px 14px;margin:10px 0 0;font-size:15px}
-#setup h2{margin:16px 0 6px;font-size:17px}
+#setup h2{color:#fff;margin:16px 0 6px;font-size:17px}
 .seg{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:6px}
 .seg button{background:var(--deep);color:#fff;padding:4px;border-radius:12px}
 .seg [aria-pressed=true]{background:var(--gold);color:var(--ink)}
@@ -188,14 +72,6 @@ footer .coffee{justify-content:center;gap:8px;min-height:48px;margin:0 0 14px;bo
 #next{min-height:56px;font-size:20px;border-radius:18px}
 .over #endButtons{margin-bottom:12px}
 #save{background:var(--deep);color:#fff;font-weight:700}
-/* iPhones blur whatever sits under the clock. A solid strip pinned to the top keeps the title bar clear. */
-#cap{position:fixed;top:0;left:0;right:0;height:14px;background:var(--red);z-index:1}
-main{padding-top:18px}
-#help,#sheet,#rules,#setup{padding-top:18px}
-#bar h1,.bar h1{font-size:21px}
-.bar button[aria-label^="Close"],#leave{font-size:0;display:flex;align-items:center;justify-content:center}
-.bar button[aria-label^="Close"]::before,#leave::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%223.6%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M4 4l16 16M20 4L4 20%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%223.6%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M4 4l16 16M20 4L4 20%22/%3E%3C/svg%3E") center/contain no-repeat}
-#back:not([aria-label="Close"]){font-size:36px;line-height:1}
 </style>
 </head>
 <body>
@@ -284,7 +160,7 @@ main{padding-top:18px}
   <section id="table" hidden>
     <div class="listHead"><h2 id="listTitle">Players</h2><span id="tally"></span></div>
     <ol id="players"></ol>
-    <p id="orderHint" style="margin-top:10px" hidden>Use the arrows to match where people are sitting. The top player rolls first.</p>
+    <p id="editHint" style="margin-top:10px" hidden></p>
     <form id="addForm" hidden>
       <label for="addName">Add someone without a phone</label>
       <div class="row"><input id="addName" maxlength="16" autocomplete="off" placeholder="Their name"><button>Add</button></div>
@@ -301,13 +177,13 @@ main{padding-top:18px}
   </section>
 </main>
 <dialog id="sheet" aria-labelledby="sheetTitle">
-  <div class="bar"><button id="closeSheet" aria-label="Close">✕</button><h1 id="sheetTitle">Scores</h1></div>
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="sheetTitle">Scores</h1></div>
   <div id="facts" class="facts"></div>
   <ul id="ranks" class="ladder"></ul>
   <p style="margin-top:12px;color:var(--soft)">One bar for each round. Taller means more points, and a flat line means a 7 came first.</p>
 </dialog>
 <dialog id="help" aria-labelledby="helpTitle">
-  <div class="bar"><button id="closeHelp" aria-label="Close">✕</button><h1 id="helpTitle">How to play</h1></div>
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="helpTitle">How to play</h1></div>
   <h2>If you're hosting</h2>
   <ol>
     <li>Type your name and tap <b>Create game</b>. Tap <b>Change setup</b> to play 10, 15, 20 or any number of rounds.</li>
@@ -330,7 +206,7 @@ main{padding-top:18px}
   <p>Once you're in a game, tap <b>Rules</b> for a quick guide.</p>
 </dialog>
 <dialog id="rules" aria-labelledby="rulesTitle">
-  <div class="bar"><button id="closeRules" aria-label="Close">✕</button><h1 id="rulesTitle">Rules</h1></div>
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="rulesTitle">Rules</h1></div>
   <h2>Each round</h2>
   <ul>
     <li><b>Rolls 1 to 3</b> are safe. A 7 adds 70, and anything else adds its total.</li>
@@ -341,7 +217,7 @@ main{padding-top:18px}
   <p id="rulesRounds"></p>
 </dialog>
 <dialog id="setup" aria-labelledby="setupTitle">
-  <div class="bar"><button id="closeSetup" aria-label="Close without saving">✕</button><h1 id="setupTitle">Setup</h1></div>
+  <div class="bar"><button aria-label="Close without saving">✕</button><h1 id="setupTitle">Setup</h1></div>
   <form id="setupForm">
     <h2>How many rounds</h2>
     <div id="roundPick" class="seg"></div>
@@ -352,668 +228,11 @@ main{padding-top:18px}
 </dialog>
 <div id="err" role="alert" hidden></div>
 
-<script src="qrcode.js"></script>
-<script src="peerjs.min.js"></script>
+<script src="../game-kit/v1/qrcode.js"></script>
+<script src="../game-kit/v1/peerjs.min.js"></script>
 <script src="game.js"></script>
 <script>document.getElementById('version').textContent = VERSION;</script>
-<script>
-{
-const $ = id => document.getElementById(id);
-const store = {
-  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
-  del(k) { try { localStorage.removeItem(k); } catch {} },
-};
-let seat = null, state = null, room = null, waitUntil = 0, waitTimer, errTimer, shownRoll = '', removing = null, removeTimer, editing = false;
-
-function showError(msg) {
-  (document.querySelector('dialog[open]') || document.body).append($('err')); // an open dialog covers the page
-  $('err').textContent = msg; $('err').hidden = false;
-  clearTimeout(errTimer); errTimer = setTimeout(() => $('err').hidden = true, 3500);
-}
-
-// ---- Connections. The host's phone runs the game and every other phone connects to it. ----
-// PeerJS's public server only introduces the phones; the game then travels directly between them.
-const PEER_OPTIONS = {};
-const PREFIX = 'astrobytes-bank-';
-const BEAT = 3000, SILENCE = 10000;   // how often to say "still here", and when to assume a phone is gone
-const RETRY = 3000, GIVE_UP = 15000;
-let peer = null, link = null, heard = 0, retryTimer, joinTimer, joining = null;
-const guests = new Map();             // connection -> { token, heard }
-
-function status(text) {
-  $('offlineText').textContent = text || ''; $('offline').hidden = !text;
-  if (state) render();
-}
-
-function disconnect() {
-  clearTimeout(retryTimer); clearTimeout(joinTimer);
-  joining = null; link = null; guests.clear();
-  const old = peer; peer = null; old?.destroy();
-}
-
-// --- Host ---
-function hostGame(game) {
-  disconnect();
-  room = game;
-  const me = room.players.find(p => p.id === room.host);
-  for (const p of room.players) p.online = p === me || !!p.noPhone;
-  seat = { code: room.code, token: me.token };
-  history.replaceState(null, '', '#' + room.code);
-  update();
-  openHostPeer();
-}
-
-function openHostPeer() {
-  clearTimeout(retryTimer);
-  const old = peer; peer = null; old?.destroy();
-  guests.clear();
-  for (const p of room.players) p.online = p.id === room.host || !!p.noPhone;
-  // The saved token lets this phone reclaim the same code after a reload.
-  const mine = peer = new Peer(PREFIX + room.code, { ...PEER_OPTIONS, token: room.peerToken });
-  const retry = () => { if (peer === mine) { clearTimeout(retryTimer); retryTimer = setTimeout(checkHost, RETRY); } };
-  mine.on('open', () => { if (peer === mine) status(''); });
-  mine.on('connection', conn => {
-    conn.on('data', msg => { if (peer === mine) fromGuest(conn, msg); });
-    conn.on('close', () => dropGuest(conn));
-    conn.on('error', () => dropGuest(conn));
-  });
-  mine.on('disconnected', () => { if (peer === mine) { status('Offline. New players can’t join yet…'); retry(); } });
-  mine.on('error', err => { if (peer === mine && (mine.disconnected || mine.destroyed)) { status('Connecting…'); retry(); } });
-}
-
-function checkHost() {
-  if (!room) return;
-  if (!peer || peer.destroyed || !peer.id) openHostPeer();
-  else if (peer.disconnected) { try { peer.reconnect(); } catch { openHostPeer(); } }
-}
-
-const tell = (conn, msg) => { try { if (conn.open) conn.send(msg); } catch {} };
-
-function fromGuest(conn, msg) {
-  if (!msg || typeof msg !== 'object') return;
-  let guest = guests.get(conn);
-  if (guest) guest.heard = Date.now();
-  try {
-    if (msg.type === 'join' || msg.type === 'resume') {
-      if (guest) return;
-      if (msg.type === 'join') freeSeat(msg.name);
-      const player = msg.type === 'join' ? Bank.join(room, msg.name) : room.players.find(p => p.token === msg.token && p.id !== room.host);
-      if (!player) return tell(conn, { type: 'gone' });
-      for (const [other, g] of guests) if (g.token === player.token) { guests.delete(other); other.close(); }
-      guests.set(conn, { token: player.token, heard: Date.now() });
-      player.online = true;
-      tell(conn, { type: 'seat', token: player.token, name: player.name });
-      update();
-    } else if (msg.type === 'act' && guest) {
-      const me = room.players.find(p => p.token === guest.token);
-      if (!me) return;
-      Bank.act(room, me, msg.name, msg.body);
-      update();
-    }
-  } catch (err) {
-    if (!(err instanceof Bank.GameError)) console.error(err);
-    tell(conn, { type: 'error', text: err instanceof Bank.GameError ? err.message : 'Something went wrong.' });
-  }
-}
-
-// Someone back on another tab or phone, while the old one sits asleep: let go of the old one so the name is free.
-function freeSeat(name) {
-  const same = n => String(n || '').replace(/\s+/g, ' ').trim().toLowerCase(), who = room.players.find(p => same(p.name) === same(name));
-  for (const [conn, g] of guests) if (who && g.token === who.token && Date.now() - g.heard > BEAT + 1500) { dropGuest(conn); conn.close(); }
-}
-
-function dropGuest(conn) {
-  const guest = guests.get(conn);
-  if (!guest || !room) return;
-  guests.delete(conn);
-  const player = room.players.find(p => p.token === guest.token);
-  if (player) { player.online = false; update(); }
-}
-
-// Save the game on this phone, then send everyone the new state.
-function update() {
-  remember(Bank.view(room, room.players.find(p => p.id === room.host)), room);
-  for (const [conn, guest] of guests) {
-    const player = room.players.find(p => p.token === guest.token);
-    if (player) tell(conn, { type: 'state', state: Bank.view(room, player) });
-    else { tell(conn, { type: 'gone' }); guests.delete(conn); setTimeout(() => conn.close(), 500); }
-  }
-  show(Bank.view(room, room.players.find(p => p.id === room.host)));
-}
-
-// --- Guest ---
-function joinGame(code, hello, name) {
-  disconnect();
-  room = null;
-  joining = { code, hello, name };
-  status('Connecting…');
-  // A first-time join gives up with a message. Someone with a seat keeps trying.
-  if (hello.type === 'join') joinTimer = setTimeout(() => {
-    home(code);
-    showError("Can't reach that game. Check the code, that the host's page is open, and that you're on the same Wi-Fi.");
-  }, GIVE_UP);
-  dial();
-}
-
-function dial() {
-  clearTimeout(retryTimer);
-  if (!joining) return;
-  const old = peer; link = null; peer = null; old?.destroy();
-  const mine = peer = new Peer(PEER_OPTIONS);
-  const retry = () => {
-    if (peer !== mine) return;
-    link = null;
-    status(seat ? 'Lost the host’s phone. Trying again…' : 'Connecting…');
-    clearTimeout(retryTimer); retryTimer = setTimeout(dial, RETRY);
-  };
-  mine.on('error', retry);
-  mine.on('open', () => {
-    if (peer !== mine) return;
-    const conn = mine.connect(PREFIX + joining.code, { reliable: true });
-    retryTimer = setTimeout(retry, SILENCE);
-    conn.on('open', () => {
-      if (peer !== mine) return;
-      clearTimeout(retryTimer);
-      link = conn; heard = Date.now();
-      conn.send(joining.hello);
-    });
-    conn.on('data', msg => { if (peer === mine) fromHost(msg); });
-    conn.on('close', retry);
-    conn.on('error', retry);
-  });
-}
-
-function fromHost(msg) {
-  heard = Date.now();
-  if (msg.type === 'seat') {
-    clearTimeout(joinTimer);
-    seat = { code: joining.code, token: msg.token };
-    joining.hello = { type: 'resume', token: msg.token };
-    store.set('bank-' + seat.code, seat.token);
-    store.set('bank-last', { saved: Date.now(), code: seat.code, name: msg.name });
-    history.replaceState(null, '', '#' + seat.code);
-  } else if (msg.type === 'state') { status(''); show(msg.state); }
-  else if (msg.type === 'error') {
-    if (!seat) home(joining.code);
-    showError(msg.text);
-  } else if (msg.type === 'gone' && !seat && joining.name) {
-    // The host took this seat out of the game. Join again under the same name.
-    store.del('bank-' + joining.code);
-    joining.hello = { type: 'join', name: joining.name }; joining.name = null;
-    link.send(joining.hello);
-  } else if (msg.type === 'gone') {
-    const code = joining.code;
-    store.del('bank-' + code); home(code);
-    showError("You're not in that game anymore. Tap Join game to get back in.");
-  }
-}
-
-setInterval(() => {
-  const now = Date.now();
-  if (room) for (const [conn, guest] of guests) {
-    if (now - guest.heard > SILENCE) { dropGuest(conn); conn.close(); } else tell(conn, { type: 'beat' });
-  } else if (link) {
-    if (now - heard > SILENCE) dial(); else tell(link, { type: 'beat' });
-  }
-}, BEAT);
-
-// --- Both ---
-function act(name, body) {
-  if (room) {
-    try { Bank.act(room, room.players.find(p => p.id === room.host), name, body); update(); return true; }
-    catch (err) { showError(err instanceof Bank.GameError ? err.message : 'Something went wrong.'); }
-  } else if (link?.open) link.send({ type: 'act', name, body });
-  else showError('Not connected to the host yet.');
-}
-
-function show(next) { state = next; waitUntil = Date.now() + state.wait; render(); }
-
-function home(code) {
-  disconnect();
-  seat = null; state = null; room = null; shownRoll = ''; editing = false; status('');
-  for (const id of ['bar', 'lobby', 'game', 'table', 'history']) $(id).hidden = true;
-  $('home').hidden = false;
-  const unfinished = savedGame();
-  $('resume').hidden = !unfinished;
-  if (unfinished) $('resume').textContent = `Resume your game (${unfinished.code})`;
-  $('openHistory').hidden = !pastGames().some(inHistory);
-  const last = lastSeat();
-  $('rejoin').hidden = !last;
-  if (last) $('rejoin').textContent = `Rejoin ${last.code} as ${last.name}`;
-  if (code) $('joinCode').value = code;
-}
-
-function lastSeat() {
-  const last = store.get('bank-last'), token = last && store.get('bank-' + last.code);
-  return token && Date.now() - last.saved < 24 * 3600 * 1000 ? { code: last.code, name: last.name, token } : null;
-}
-
-// ---- Games saved on this phone. ----
-// The host's game in progress is always saved, so it can be resumed. Final scores stay only if someone taps Save.
-const KEEP = 30;
-const pastGames = () => { const g = store.get('bank-games'); return Array.isArray(g) ? g : []; };
-const isKept = id => pastGames().some(g => g.id === id && g.kept);
-const inHistory = g => g.kept || (g.room && g.phase !== 'lobby' && g.phase !== 'over');
-
-function remember(view, fullGame, keep = false) {
-  const entry = {
-    id: view.gameId, saved: Date.now(), code: view.code, phase: view.phase, round: view.round, rounds: view.rounds,
-    players: view.players.map(p => ({ name: p.name, score: p.score, me: p.id === view.me })), room: fullGame,
-    kept: view.phase === 'over' && (keep || isKept(view.gameId)),
-  };
-  store.set('bank-games', [entry, ...pastGames().filter(g => g.id !== entry.id && inHistory(g))].slice(0, KEEP));
-}
-
-// The host's most recent unfinished game, or the one with this code.
-function savedGame(code) {
-  const games = pastGames().filter(g => g.room);
-  if (code) return games.find(g => g.code === code)?.room;
-  return games.find(g => g.phase !== 'over' && Date.now() - g.saved < 24 * 3600 * 1000)?.room;
-}
-
-function moveOldSave() {
-  const old = store.get('bank-host');
-  if (!old?.room) return;
-  const game = old.room;
-  game.gameId = game.gameId || game.peerToken;
-  remember(Bank.view(game, game.players.find(p => p.id === game.host)), game);
-  store.del('bank-host');
-}
-
-function drawHistory() {
-  const games = pastGames().filter(inHistory);
-  $('pastList').replaceChildren(...games.map(g => {
-    const over = g.phase === 'over', ranked = [...g.players].sort((a, b) => b.score - a.score);
-    const winners = ranked.filter(p => p.score === ranked[0].score).map(p => p.name);
-    const box = el('details', null, 'past'), head = el('summary', over ? `${winners.join(' and ')} ${winners.length > 1 ? 'tied' : 'won'}` : `Stopped in round ${g.round} of ${g.rounds}`);
-    const when = new Date(g.saved).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-    head.append(el('small', `${when}, ${g.players.length} players${g.room ? ', you hosted' : ''}`));
-    const body = el('div'), scores = el('ol'), buttons = el('div', null, 'row');
-    for (const p of ranked) {
-      const li = el('li');
-      li.append(el('span', p.name + (p.me ? ' (you)' : '')), el('b', p.score.toLocaleString()));
-      scores.append(li);
-    }
-    if (!over) {
-      const go = el('button', 'Resume', 'gold');
-      go.onclick = () => hostGame(g.room);
-      buttons.append(go);
-    }
-    const del = el('button', 'Delete');
-    let sure = false;
-    del.onclick = () => {
-      if (!sure) { sure = true; del.textContent = 'Tap again to delete'; setTimeout(() => { sure = false; del.textContent = 'Delete'; }, 3000); return; }
-      store.set('bank-games', pastGames().filter(x => x.id !== g.id));
-      drawHistory();
-    };
-    buttons.append(del);
-    body.append(scores, buttons); box.append(head, body);
-    return box;
-  }));
-  if (!games.length) $('pastList').append(el('p', 'No past games on this phone.'));
-}
-
-function el(tag, text, cls) {
-  const e = document.createElement(tag);
-  if (text != null) e.textContent = text;
-  if (cls) e.className = cls;
-  return e;
-}
-
-function drawLast(last) {
-  const key = last ? state.round + '/' + last.n : 'none' + state.round;
-  if (key === shownRoll) return;
-  shownRoll = key;
-  const box = $('last');
-  box.textContent = last ? last.sum ?? 'Dbl' : '–';
-  box.classList.remove('pop');
-  if (last) { void box.offsetWidth; box.classList.add('pop'); }
-}
-
-// Kept to one line so the buttons below never shift under someone's thumb.
-function news(s, me, roller) {
-  if (s.phase === 'over') {
-    const top = Math.max(...s.players.map(p => p.score));
-    const names = s.players.filter(p => p.score === top).map(p => p.name);
-    return `${names.join(' and ')} ${names.length > 1 ? 'tie' : 'wins'} with ${top.toLocaleString()}!`;
-  }
-  const banked = me.gained ? ` You banked ${me.gained.toLocaleString()}.` : '';
-  if (s.phase === 'roundEnd')
-    return (s.last?.effect === 'bust' ? `Seven! ${s.last.lost.toLocaleString()} gone.` : 'Everyone banked.') + (banked || ' You got nothing.');
-  const roll = !s.last ? '' : s.last.effect === 'doubled' ? 'Doubles! ' : s.last.effect + '. ';
-  return roll + (roller.id === me.id ? 'Your turn to roll.' : `${roller.name} rolls next.`);
-}
-
-function drawControls(s, me, roller) {
-  const playing = s.phase === 'playing', host = s.host === s.me;
-  const canRoll = playing && host;
-  const waiting = Date.now() < waitUntil;
-  $('bank').hidden = !playing;
-  $('bank').disabled = me.out || s.rolls < 3 || (!room && !link);
-  $('bank').textContent = me.out ? (me.gained != null ? `Banked ${me.gained.toLocaleString()}` : 'Sitting out')
-    : s.rolls < 3 ? `Bank opens in ${3 - s.rolls}` : `Bank ${s.pot.toLocaleString()}`;
-  $('pad').hidden = $('padTitle').hidden = !canRoll;
-  $('padTitle').textContent = waiting ? 'Last chance to bank…' : 'Host: tap what the dice show';
-  if (!$('pad').hidden) {
-    const late = s.rolls >= 3;
-    if ($('pad').dataset.late !== String(late)) {
-      $('pad').dataset.late = late;
-      $('pad').replaceChildren();
-      for (let n = late ? 3 : 2; n <= (late ? 11 : 12); n++) {
-        const b = el('button', n, n === 7 ? 'seven' : ''); b.dataset.sum = n; $('pad').append(b);
-      }
-      if (late) { const b = el('button', 'Doubles', 'wide'); b.dataset.double = 1; $('pad').append(b); }
-    }
-    for (const b of $('pad').children) b.disabled = waiting;
-  }
-  clearTimeout(waitTimer);
-  if (waiting) waitTimer = setTimeout(render, waitUntil - Date.now() + 20);
-  $('next').hidden = !(host && s.phase === 'roundEnd');
-  $('endButtons').hidden = s.phase !== 'over';
-  $('again').hidden = !host;
-  const kept = s.phase === 'over' && isKept(s.gameId);
-  $('save').disabled = kept;
-  $('save').textContent = kept ? 'Saved ✓' : 'Save scores';
-}
-
-function playerStatus(s, p) {
-  const notes = [];
-  if (s.phase === 'playing') {
-    if (p.gained != null) notes.push(`Banked ${p.gained.toLocaleString()}`);
-    else if (p.out) notes.push('In next round');
-    else if (p.id === s.turn) notes.push('Rolls next');
-    else if (p.online) notes.push('Still in');
-  } else if (s.phase === 'roundEnd') {
-    if (p.gained != null) notes.push(p.gained ? `Banked ${p.gained.toLocaleString()}` : 'Got nothing');
-  } else if (s.phase === 'lobby') {
-    if (p.id === s.host) notes.push('Host');
-    if (p.noPhone) notes.push('No phone');
-  }
-  if (!p.online) notes.push('Offline');
-  return notes.join(', ');
-}
-
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-function drawPlayers(s) {
-  const host = s.host === s.me, lobby = s.phase === 'lobby', playing = s.phase === 'playing', over = s.phase === 'over';
-  if (!host || over) editing = false;
-  // Between rounds the ranked cards show everyone, unless there are too many to fit.
-  const ranked = !lobby && !playing && !editing && s.players.length <= 10;
-  $('players').hidden = $('listTitle').parentElement.hidden = ranked; $('standings').hidden = !ranked; if (ranked) drawStandings(s);
-  const top = Math.max(...s.players.map(p => p.score));
-  // Seats stay put during a round so nobody taps the wrong person. Between rounds, highest score first.
-  const list = lobby || playing || editing ? s.players : [...s.players].sort((a, b) => b.score - a.score);
-  $('listTitle').textContent = editing ? 'Rolling order' : lobby ? `Players (${s.players.length})` : 'Scores';
-  const inRound = s.players.filter(p => p.gained != null || !p.out);
-  $('tally').textContent = playing && !editing ? `${inRound.filter(p => p.gained != null).length} of ${inRound.length} banked` : '';
-  $('players').className = editing ? 'edit' : list.length > 8 ? 'many' : '';
-  $('players').replaceChildren(...list.map((p, i) => {
-    const gold = over ? p.score === top : !lobby && p.gained > 0;
-    const li = el('li', null, 'p' + (p.id === s.me ? ' me' : '') + (gold ? ' banked' : '') + (s.phase === 'roundEnd' && p.gained === 0 ? ' busted' : ''));
-    const who = el('div', null, 'who'), proxy = host && playing && !editing && s.rolls >= 3 && !p.out && p.id !== s.me && (p.noPhone || !p.online);
-    who.append(el('span', p.id === s.me ? 'You' : p.name, 'n'));
-    const status = playerStatus(s, p);
-    const line = proxy ? `${p.score.toLocaleString()} pts${p.id === s.turn ? ', next' : ''}` : status;
-    if (line) who.append(el('small', line));
-    li.append(who);
-    if (editing) editButtons(li, s, p, i, list.length);
-    else if (proxy) {
-      const b = el('button', 'Bank', 'proxy');
-      b.setAttribute('aria-label', `Bank ${s.pot.toLocaleString()} for ${p.name}`);
-      b.dataset.bank = p.id;
-      li.append(b);
-    } else if (!lobby) li.append(el('b', p.score.toLocaleString()));
-    return li;
-  }));
-}
-
-function drawStandings(s) {
-  const list = [...s.players].sort((a, b) => b.score - a.score), over = s.phase === 'over';
-  $('standings').replaceChildren(...list.map(p => {
-    const place = list.findIndex(x => x.score === p.score) + 1, li = el('li', null, `${place === 1 && p.score ? 'lead ' : ''}${p.id === s.me ? 'me' : ''}`), top = el('div', null, 'top');
-    const note = [!p.online && 'Offline', !over && p.gained != null && (p.gained ? `+${p.gained.toLocaleString()}` : '0')].filter(Boolean).join(', ');
-    top.append(el('span', place, 'rank'), el('b', p.id === s.me ? 'You' : p.name), el('span', note, 'sub'), el('span', p.score.toLocaleString(), 'pts')); li.append(top);
-    return li;
-  }));
-}
-
-function editButtons(li, s, p, i, count) {
-  for (const up of [true, false]) {
-    const b = el('button', up ? '↑' : '↓', 'x move');
-    b.setAttribute('aria-label', `Move ${p.name} ${up ? 'up' : 'down'}`);
-    b.dataset.move = p.id; b.dataset.up = up ? 1 : '';
-    b.disabled = i === (up ? 0 : count - 1);
-    li.append(b);
-  }
-  if (p.id !== s.me && (s.phase === 'lobby' || !p.online || p.noPhone)) {
-    const sure = removing === p.id, x = el('button', sure ? 'Remove?' : '✕', sure ? 'x sure' : 'x');
-    x.setAttribute('aria-label', 'Remove ' + p.name);
-    x.dataset.remove = p.id;
-    li.append(x);
-  } else li.append(el('span', null, 'x'));
-}
-
-// Names are never cut off: shrink a long one until it fits on a line, then let it wrap.
-function fitNames() {
-  for (const n of document.querySelectorAll('#players .n')) {
-    n.style.whiteSpace = 'nowrap'; n.style.fontSize = '';
-    for (let size = 16; n.scrollWidth > n.clientWidth && size >= 12; size--) n.style.fontSize = size + 'px';
-    n.style.whiteSpace = '';
-  }
-}
-addEventListener('resize', fitNames);
-
-let invited = '';
-const inviteUrl = code => location.origin + location.pathname + '#' + code;
-function drawInvite(code) {
-  if (invited === code) return;
-  invited = code;
-  $('addr').textContent = (location.host + location.pathname).replace(/\/$/, '');
-  const qr = qrcode(0, 'M');
-  qr.addData(inviteUrl(code)); qr.make();
-  $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 12, scalable: true });
-}
-
-// Everyone ranked, with a bar for what they banked each round.
-function drawSheet() {
-  const s = state, nameOf = p => p.id === s.me ? 'You' : p.name;
-  const all = s.log.flatMap(h => s.players.filter(p => h.gained[p.id]).map(p => ({ p, n: h.gained[p.id] }))), most = Math.max(0, ...all.map(x => x.n));
-  const who = [...new Set(all.filter(x => x.n === most).map(x => nameOf(x.p)))], lost = s.log.reduce((a, h) => h.lost > (a?.lost || 0) ? h : a, null);
-  const fact = (label, value) => { const d = el('div'); d.append(el('span', label), el('b', value)); return d; };
-  $('facts').replaceChildren(fact('Biggest bank', most ? `${most.toLocaleString()}, ${who.length > 2 ? `${who.length} people` : who.join(' and ')}` : 'None yet'), fact('Biggest pot lost', lost ? `${lost.lost.toLocaleString()}, round ${lost.round}` : 'None yet'));
-  const ranked = [...s.players].sort((a, b) => b.score - a.score);
-  $('ranks').replaceChildren(...ranked.map(p => {
-    // People with the same score share a place.
-    const place = ranked.findIndex(x => x.score === p.score) + 1, li = el('li', null, `${place === 1 && p.score ? 'lead ' : ''}${p.id === s.me ? 'me' : ''}`), top = el('div', null, 'top'), bars = el('div', null, 'bars');
-    const played = s.log.filter(h => h.gained[p.id] != null), banked = played.filter(h => h.gained[p.id]);
-    top.append(el('span', place, 'rank'), el('b', nameOf(p)), el('span', p.score.toLocaleString(), 'pts'));
-    li.append(top, el('div', played.length ? `Banked ${banked.length} of ${played.length}${banked.length ? `, best ${Math.max(...banked.map(h => h.gained[p.id])).toLocaleString()}` : ''}` : 'Just joined', 'sub under'));
-    for (let n = 1; n <= s.rounds; n++) {
-      const h = s.log.find(x => x.round === n), got = h?.gained[p.id], bar = el('i', null, got ? '' : got === 0 ? 'bust' : 'todo');
-      if (got) bar.style.height = `${got / most * 100}%`;
-      bars.append(bar);
-    }
-    li.append(bars);
-    return li;
-  }));
-}
-
-function render() {
-  const s = state;
-  if (!s) return;
-  const me = s.players.find(p => p.id === s.me), roller = s.players.find(p => p.id === s.turn);
-  const host = s.host === s.me, lobby = s.phase === 'lobby';
-  drawPlayers(s);
-  $('home').hidden = $('history').hidden = true; $('table').hidden = false;
-  $('lobby').hidden = !lobby || editing; $('game').hidden = lobby || editing;
-  $('addForm').hidden = $('orderHint').hidden = $('done').hidden = !editing;
-  $('edit').hidden = !host || editing || s.phase === 'over';
-  $('undo').hidden = !host || editing || !s.canUndo;
-  $('bar').hidden = false;
-  $('title').textContent = editing ? 'Players' : lobby ? 'New game' : s.phase === 'over' ? 'Final scores' : `Round ${s.round} of ${s.rounds}`;
-  $('leave').hidden = editing;
-  $('openSheet').hidden = editing || !s.log.length; $('openRules').hidden = editing;
-  if ($('sheet').open) { if (s.log.length) drawSheet(); else $('sheet').close(); }
-  $('gameCode').hidden = lobby || editing;
-  $('gameCode').lastElementChild.textContent = s.code;
-  fitNames();
-  if (lobby) {
-    $('code').textContent = s.code;
-    drawInvite(s.code);
-    $('start').hidden = $('openSetup').hidden = !host; $('lobbyWait').hidden = host;
-    $('setupLine').textContent = `${plural(s.rounds, 'round')}. Most points wins.`;
-    $('start').disabled = s.players.length < 2;
-    return;
-  }
-  const over = s.phase === 'over', between = s.phase === 'roundEnd';
-  document.querySelector('.stats').hidden = over || between; $('news').hidden = over; $('news').className = between ? 'card' : ''; $('winner').hidden = !over;
-  document.body.classList.toggle('over', over);
-  if (over) {
-    const top = Math.max(...s.players.map(p => p.score)), won = s.players.filter(p => p.score === top), names = won.map(p => p.id === s.me ? 'You' : p.name);
-    $('winnerName').textContent = won.length > 3 ? `${won.length} people tied!` : won.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)} tied!` : won[0].id === s.me ? 'You win!' : `${names[0]} wins!`;
-    $('winnerText').textContent = `${top.toLocaleString()} points after ${plural(s.rounds, 'round')}`;
-  }
-  drawLast(s.last);
-  $('pot').textContent = s.pot.toLocaleString();
-  const text = news(s, me, roller);
-  if ($('news').textContent !== text) $('news').textContent = text;
-  $('mine').textContent = me.score.toLocaleString();
-  drawControls(s, me, roller);
-}
-
-const myName = () => { const n = $('name').value.trim(); if (n) store.set('bank-name', n); return n; };
-$('joinForm').onsubmit = e => {
-  e.preventDefault();
-  const name = myName(), code = $('joinCode').value.trim().toUpperCase();
-  if (!name) return showError('Enter your name first.');
-  if (!/^[A-Z]{4}$/.test(code)) return showError('Enter the 4-letter code from the host.');
-  // Typing the name and code you already had puts you back in your own seat.
-  const last = lastSeat();
-  const mine = last && last.code === code && last.name.toLowerCase() === name.toLowerCase();
-  joinGame(code, mine ? { type: 'resume', token: last.token } : { type: 'join', name }, name);
-};
-$('createForm').onsubmit = e => {
-  e.preventDefault();
-  const name = myName();
-  if (!name) return showError('Enter your name first.');
-  navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear saved games
-  hostGame(Bank.create(name));
-};
-$('rejoin').onclick = () => { const last = lastSeat(); if (last) joinGame(last.code, { type: 'resume', token: last.token }, last.name); };
-$('reconnect').onclick = () => {
-  if (room) openHostPeer();
-  else if (joining) { status('Connecting…'); dial(); }
-};
-$('openHistory').onclick = () => { drawHistory(); $('home').hidden = true; $('history').hidden = false; scrollTo(0, 0); };
-$('closeHistory').onclick = () => home();
-$('resume').onclick = () => hostGame(savedGame());
-async function shareInvite() {
-  const url = seat ? inviteUrl(seat.code) : location.origin + location.pathname;
-  const text = ['Join our Bank Dice Game!', '1. Get on the same Wi-Fi as the host.', '2. Open the link below.',
-    seat ? `3. Type your name and tap Join game. The code is ${seat.code}.` : '3. Type your name and the 4-letter code from the host, then tap Join game.',
-    '4. If your phone asks about local network access, tap Allow.',
-    '5. From the third roll on, tap Bank to take the pot before someone rolls a 7.'].join('\n');
-  try {
-    if (navigator.share) await navigator.share({ title: 'Bank Dice Game', text, url });
-    else { await navigator.clipboard.writeText(text + '\n' + url); $('help').close(); showError('Joining steps copied. Paste them in a message.'); }
-  } catch (e) { if (e.name !== 'AbortError') { $('help').close(); showError('Send people this link: ' + url); } }
-}
-$('share').onclick = $('shareSteps').onclick = shareInvite;
-$('start').onclick = () => act('start');
-$('bank').onclick = () => act('bank', { n: state.rolls, round: state.round });
-$('pad').onclick = e => {
-  const b = e.target.closest('button');
-  if (b) act('roll', b.dataset.double ? { n: state.rolls, double: true } : { n: state.rolls, sum: Number(b.dataset.sum) });
-};
-$('next').onclick = () => act('next');
-$('again').onclick = () => act('again');
-$('save').onclick = () => { remember(state, room, true); render(); if (!isKept(state.gameId)) showError("This browser wouldn't save it. Private browsing can block saving."); };
-$('undo').onclick = () => act('undo');
-$('addForm').onsubmit = e => {
-  e.preventDefault();
-  if (!$('addName').value.trim()) return showError('Enter their name first.');
-  if (act('add', { name: $('addName').value })) $('addName').value = '';
-};
-$('edit').onclick = () => { editing = true; render(); scrollTo(0, 0); };
-$('done').onclick = () => { editing = false; render(); scrollTo(0, 0); };
-$('players').onclick = e => {
-  const { move, up, bank } = e.target.dataset;
-  if (bank) { act('bank', { id: bank, n: state.rolls, round: state.round }); return; }
-  if (move) {
-    act('move', { id: move, up: !!up });
-    // The list was redrawn, so keep keyboard focus on the same arrow.
-    [...$('players').querySelectorAll('.move')].find(b => b.dataset.move === move && b.dataset.up === up)?.focus({ preventScroll: true });
-    return;
-  }
-  const id = e.target.dataset.remove;
-  if (!id) return;
-  clearTimeout(removeTimer);
-  // Once the game has started, removing someone loses their score, so ask for a second tap.
-  if (state.phase === 'lobby' || removing === id) { removing = null; act('remove', { id }); return; }
-  removing = id; render();
-  removeTimer = setTimeout(() => { removing = null; render(); }, 3000);
-};
-for (const b of document.querySelectorAll('.openHelp')) b.onclick = () => { $('help').showModal(); $('help').scrollTop = 0; };
-$('closeHelp').onclick = () => $('help').close();
-$('openSheet').onclick = () => { drawSheet(); $('sheet').showModal(); $('sheet').scrollTop = 0; };
-$('closeSheet').onclick = () => $('sheet').close();
-$('openRules').onclick = () => { $('rulesRounds').textContent = `Most points after ${plural(state.rounds, 'round')} wins.`; $('rules').showModal(); $('rules').scrollTop = 0; };
-$('closeRules').onclick = () => $('rules').close();
-// ---- Setup, in the lobby ----
-let own = false;   // typing a number instead of picking 10, 15 or 20
-function drawSetup() {
-  const n = Number($('rounds').value);
-  $('roundPick').replaceChildren(...[10, 15, 20, 'Custom'].map(x => { const b = el('button', x); b.type = 'button'; b.setAttribute('aria-pressed', x === 'Custom' ? own : !own && n === x); b.onclick = () => { own = x === 'Custom'; if (!own) $('rounds').value = x; drawSetup(); }; return b; }));
-  $('roundsRow').hidden = !own;
-  $('roundsText').textContent = n ? `Play ${plural(n, 'round')}. Most points wins.` : 'Type 1 to 99 rounds.';
-}
-$('openSetup').onclick = () => { $('rounds').value = state.rounds; own = ![10, 15, 20].includes(state.rounds); drawSetup(); $('setup').showModal(); $('setup').scrollTop = 0; };
-$('closeSetup').onclick = () => $('setup').close();
-$('rounds').oninput = () => { $('rounds').value = $('rounds').value.replace(/\D/g, ''); drawSetup(); };
-for (const [id, by] of [['roundsLess', -1], ['roundsMore', 1]]) $(id).onclick = () => { $('rounds').value = Math.max(1, Math.min(99, (Number($('rounds').value) || 0) + by)); drawSetup(); };
-$('setupForm').onsubmit = e => { e.preventDefault(); if (act('setup', { rounds: Number($('rounds').value) })) $('setup').close(); };
-let leaveTap = 0;
-$('leave').onclick = () => {
-  // The host leaving pauses the game for everyone, so ask for a second tap.
-  if (room && state.phase !== 'lobby' && state.phase !== 'over' && Date.now() - leaveTap > 3500) {
-    leaveTap = Date.now();
-    return showError('Tap ✕ again to leave. The game pauses for everyone until you resume.');
-  }
-  leaveTap = 0; $('err').hidden = true;
-  const code = seat.code; 
-  history.replaceState(null, '', location.pathname); home(code);
-};
-
-// Outline the selected button only for people using a keyboard, not after a tap.
-const tapping = on => document.documentElement.classList.toggle('tapping', on);
-document.addEventListener('pointerdown', () => tapping(true), true);
-document.addEventListener('keydown', () => tapping(false), true);
-
-let lock = null;
-async function keepAwake() { try { lock = await navigator.wakeLock?.request('screen'); } catch {} }
-document.addEventListener('click', () => { if (seat && (!lock || lock.released)) keepAwake(); });
-// Phones drop the connection when locked, so check it on return.
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return;
-  if (room) checkHost(); else if (joining && !link?.open) dial();
-  if (seat) keepAwake();
-});
-
-function open() {
-  const code = location.hash.slice(1).toUpperCase(), saved = savedGame(code);
-  if (seat && seat.code === code) return;
-  if (!/^[A-Z]{4}$/.test(code)) return home();
-  const token = store.get('bank-' + code);
-  if (saved) hostGame(saved);
-  else if (token) { home(code); joinGame(code, { type: 'resume', token }); }
-  else home(code);
-}
-$('name').value = store.get('bank-name') || '';
-moveOldSave();
-addEventListener('hashchange', open);
-open();
-}
-</script>
+<script src="../game-kit/v1/core.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

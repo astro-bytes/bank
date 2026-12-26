@@ -1,6 +1,6 @@
-const VERSION = '20, Dec 25, 2026';   // set when publishing
+const VERSION = '21, Dec 25, 2026';   // set when publishing
 // The rules of Bank. This runs on the host's phone, which is the only copy of the game that counts.
-const Bank = (() => {
+const Game = (() => {
 const SAFE_ROLLS = 3;        // first three rolls of a round can't bust
 const BANK_WINDOW = 1500;    // ms after each roll before the next can be entered, so people can bank
 const MAX_PLAYERS = 30;
@@ -185,7 +185,7 @@ const actions = {
 
 function view(room, me) {
   return {
-    gameId: room.gameId, code: room.code, phase: room.phase, round: room.round, rounds: room.rounds,
+    gameId: room.gameId, code: room.code, phase: room.phase, round: room.round, rounds: room.rounds, progress: `round ${room.round} of ${room.rounds}`,
     pot: room.pot, rolls: room.rolls, last: room.last, wait: Math.max(0, room.rollAt - Date.now()),
     log: room.log || [], canUndo: !!room.undo, me: me.id, host: room.host,
     turn: room.phase === 'playing' ? room.players[room.turn].id : null,
