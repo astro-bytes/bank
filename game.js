@@ -1,4 +1,4 @@
-const VERSION = '21, Dec 25, 2026';   // set when publishing
+const VERSION = '22, Dec 25, 2026';   // set when publishing
 // The rules of Bank. This runs on the host's phone, which is the only copy of the game that counts.
 const Game = (() => {
 const SAFE_ROLLS = 3;        // first three rolls of a round can't bust

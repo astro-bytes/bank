@@ -110,7 +110,7 @@ function drawPlayers(s) {
     const status = playerStatus(s, p);
     const line = proxy ? `${p.score.toLocaleString()} pts${p.id === s.turn ? ', next' : ''}` : status;
     if (line) who.append(el('small', line));
-    li.append(who);
+    li.append(who); li.dataset.face = p.id;
     if (editing) editButtons(li, s, p, i, list.length);
     else if (proxy) {
       const b = el('button', 'Bank', 'proxy');
@@ -127,7 +127,7 @@ function drawStandings(s) {
   $('standings').replaceChildren(...list.map(p => {
     const place = list.findIndex(x => x.score === p.score) + 1, li = el('li', null, `${place === 1 && p.score ? 'lead ' : ''}${p.id === s.me ? 'me' : ''}`), top = el('div', null, 'top');
     const note = [!p.online && 'Offline', !over && p.gained != null && (p.gained ? `+${p.gained.toLocaleString()}` : '0')].filter(Boolean).join(', ');
-    top.append(el('span', place, 'rank'), el('b', p.id === s.me ? 'You' : p.name), el('span', note, 'sub'), el('span', p.score.toLocaleString(), 'pts')); li.append(top);
+    top.append(el('span', place, 'rank'), el('b', p.id === s.me ? 'You' : p.name), el('span', note, 'sub'), el('span', p.score.toLocaleString(), 'pts')); li.append(top); li.dataset.face = p.id;
     return li;
   }));
 }
