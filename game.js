@@ -1,4 +1,4 @@
-const VERSION = '23, Dec 26, 2026';   // set when publishing
+const VERSION = '24, Dec 31, 2026';   // set when publishing
 // The rules of Bank. This runs on the host's phone, which is the only copy of the game that counts.
 const Game = (() => {
 const SAFE_ROLLS = 3;        // first three rolls of a round can't bust
@@ -135,6 +135,25 @@ const actions = {
     me.score += room.pot; me.gained = room.pot; me.out = true;
     if (room.players.every(p => p.out)) endRound(room);
     else if (room.players[room.turn].id === me.id) nextTurn(room);
+  },
+  // The host puts a score right, or takes back a bank that came after the dice. Undo keeps the fix.
+  fix(room, me, body) {
+    need(room.host === me.id, 'Only the host can change scores.');
+    need(room.phase !== 'lobby', "The game hasn't started.");
+    const p = room.players.find(x => x.id === body.id), before = room.undo && JSON.parse(room.undo), old = before?.players.find(x => x[0] === body.id);
+    need(p, 'They left the game.');
+    if (body.take) {
+      need(body.round === room.round && p.gained > 0, 'There is no bank to take back.');
+      p.score -= p.gained; p.gained = 0;
+      if (old?.[3] > 0) { old[1] -= old[3]; old[3] = 0; }
+      const logged = room.phase !== 'playing' && room.log?.find(h => h.round === room.round);
+      if (logged) logged.gained[p.id] = 0;
+    } else {
+      need(Number.isInteger(body.score) && body.score >= 0 && body.score <= 9999999, 'Type a score from 0 to 9,999,999.');
+      if (old) old[1] = Math.max(0, old[1] + body.score - p.score);
+      p.score = body.score;
+    }
+    if (before) room.undo = JSON.stringify(before);
   },
   next(room, me) {
     need(room.host === me.id, 'Only the host can start the next round.');

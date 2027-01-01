@@ -51,7 +51,7 @@ function drawControls(s, me, roller) {
   const waiting = Date.now() < waitUntil;
   $('bank').hidden = !playing;
   $('bank').disabled = me.out || s.rolls < 3 || (!room && !link);
-  $('bank').textContent = me.out ? (me.gained != null ? `Banked ${me.gained.toLocaleString()}` : 'Sitting out')
+  $('bank').textContent = me.out ? (me.gained === 0 ? 'Got nothing' : me.gained != null ? `Banked ${me.gained.toLocaleString()}` : 'Sitting out')
     : s.rolls < 3 ? `Bank opens in ${3 - s.rolls}` : `Bank ${s.pot.toLocaleString()}`;
   $('pad').hidden = $('padTitle').hidden = !canRoll;
   $('padTitle').textContent = waiting ? 'Last chance to bank…' : 'Tap the roll';
@@ -75,7 +75,7 @@ function drawControls(s, me, roller) {
 function playerStatus(s, p) {
   const notes = [];
   if (s.phase === 'playing') {
-    if (p.gained != null) notes.push(`Banked ${p.gained.toLocaleString()}`);
+    if (p.gained != null) notes.push(p.gained ? `Banked ${p.gained.toLocaleString()}` : 'Got nothing');
     else if (p.out) notes.push('In next round');
     else if (p.id === s.turn) notes.push('Rolls next');
     else if (p.online) notes.push('Still in');
@@ -100,7 +100,7 @@ function drawPlayers(s) {
   const list = lobby || playing || editing ? s.players : [...s.players].sort((a, b) => b.score - a.score);
   $('listTitle').textContent = editing ? 'Rolling order' : lobby ? `Players (${s.players.length})` : 'Scores';
   const inRound = s.players.filter(p => p.gained != null || !p.out);
-  $('tally').textContent = playing && !editing ? `${inRound.filter(p => p.gained != null).length} of ${inRound.length} banked` : '';
+  $('tally').textContent = playing && !editing ? `${inRound.filter(p => p.gained).length} of ${inRound.length} banked` : '';
   $('players').className = editing ? 'edit' : list.length > 8 ? 'many' : '';
   $('players').replaceChildren(...list.map((p, i) => {
     const gold = over ? p.score === top : !lobby && p.gained > 0;
@@ -118,6 +118,7 @@ function drawPlayers(s) {
       b.dataset.enter = p.id;
       li.append(b);
     } else if (!lobby) li.append(el('b', p.score.toLocaleString()));
+    if (host && !lobby && !editing) canFix(li, p);
     return li;
   }));
 }
@@ -128,6 +129,7 @@ function drawStandings(s) {
     const place = list.findIndex(x => x.score === p.score) + 1, li = el('li', null, `${place === 1 && p.score ? 'lead ' : ''}${p.id === s.me ? 'me' : ''}`), top = el('div', null, 'top');
     const note = [!p.online && 'Offline', !over && p.gained != null && (p.gained ? `+${p.gained.toLocaleString()}` : '0')].filter(Boolean).join(', ');
     top.append(el('span', place, 'rank'), el('b', p.id === s.me ? 'You' : p.name), el('span', note, 'sub'), el('span', p.score.toLocaleString(), 'pts')); li.append(top); li.dataset.face = p.id;
+    if (s.host === s.me) canFix(li, p);
     return li;
   }));
 }
@@ -161,6 +163,7 @@ function render() {
   if (!s) return;
   const me = s.players.find(p => p.id === s.me), roller = s.players.find(p => p.id === s.turn);
   drawPlayers(s);
+  drawFixing(s);
   if ($('sheet').open) { if (s.log.length) drawSheet(); else $('sheet').close(); }
   const more = drawShell(s, { title: s.phase === 'over' ? 'Final scores' : `Round ${s.round} of ${s.rounds}`, undo: s.host === s.me && s.canUndo, sheet: s.log.length > 0 });
   if (!more) return;
@@ -201,6 +204,32 @@ $('openSetup').onclick = () => { $('rounds').value = state.rounds; own = ![10, 1
 $('rounds').oninput = () => { $('rounds').value = $('rounds').value.replace(/\D/g, ''); drawSetup(); };
 for (const [id, by] of [['roundsLess', -1], ['roundsMore', 1]]) $(id).onclick = () => { $('rounds').value = Math.max(1, Math.min(99, (Number($('rounds').value) || 0) + by)); drawSetup(); };
 $('setupForm').onsubmit = e => { e.preventDefault(); if (act('setup', { rounds: Number($('rounds').value) })) $('setup').close(); };
+
+// ---- Fixing a score, for the host ----
+let fixId = null;
+function canFix(li, p) {
+  li.classList.add('fixable');
+  li.onclick = e => { if (!e.target.closest('button')) openFixing(p.id); };
+}
+function openFixing(id) {
+  if (!$('fix')) {
+    const form = el('form'), take = el('button', null, 'takeBack'), label = el('label', 'Score'), input = el('input'), save = el('button', 'Save', 'gold');
+    newDialog('fix', ''); take.id = 'takeBack'; take.type = 'button'; label.htmlFor = input.id = 'fixScore'; input.inputMode = 'numeric'; input.maxLength = 7; input.autocomplete = 'off';
+    take.onclick = () => { if (act('fix', { id: fixId, take: true, round: state.round })) $('fix').close(); };
+    input.oninput = () => { input.value = input.value.replace(/\D/g, ''); };
+    form.onsubmit = e => { e.preventDefault(); if (act('fix', { id: fixId, score: input.value ? Number(input.value) : NaN })) $('fix').close(); };
+    form.append(take, label, input, save); $('fixBody').append(form);
+  }
+  fixId = id; $('fixScore').value = state.players.find(p => p.id === id).score;
+  openPanel('fix'); drawFixing(state);
+}
+function drawFixing(s) {
+  if (!$('fix')?.open) return;
+  const p = s.players.find(x => x.id === fixId);
+  if (!p) return $('fix').close();
+  $('fixTitle').textContent = p.id === s.me ? 'You' : p.name;
+  $('takeBack').hidden = !p.gained; $('takeBack').textContent = `Take back ${(p.gained || 0).toLocaleString()}`;
+}
 
 moveOldSave();
 boot();
